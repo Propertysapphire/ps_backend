@@ -4,7 +4,7 @@ import {
   MessageSquareText,
   RefreshCw,
 } from 'lucide-react'
-import { formatDate } from '../../utils/formatters.js'
+import { formatDate, parseEnquiryFields } from '../../utils/formatters.js'
 import { StatusBadge } from './StatusBadge.jsx'
 
 export function RecentEnquiriesTable({
@@ -98,7 +98,7 @@ export function RecentEnquiriesTable({
                     {enquiry.customer_name}
                   </td>
                   <td className="text-text-secondary whitespace-nowrap">
-                    {enquiry.project?.name || 'General Enquiry'}
+                    {parseEnquiryFields(enquiry).propertyName}
                   </td>
                   <td className="font-mono text-xs text-text-primary whitespace-nowrap tabular-nums">
                     {enquiry.phone}

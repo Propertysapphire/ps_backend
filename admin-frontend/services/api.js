@@ -222,12 +222,26 @@ export function deleteCategory(categoryId) {
 }
 
 export function fetchEnquiries(
-  { skip = 0, limit = 20, status, projectId, search } = {},
+  { skip = 0, limit = 20, status, propertyName, propertyCategory, search } = {},
   options = {},
 ) {
   return request("/api/enquiries", {
-    params: { skip, limit, status, project_id: projectId, search },
+    params: {
+      skip,
+      limit,
+      status,
+      property_name: propertyName,
+      property_category: propertyCategory,
+      search,
+    },
     signal: options.signal,
+  });
+}
+
+export function submitEnquiry(payload) {
+  return request("/api/enquiries", {
+    method: "POST",
+    body: payload,
   });
 }
 

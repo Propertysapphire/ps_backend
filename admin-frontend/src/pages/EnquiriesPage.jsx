@@ -17,6 +17,7 @@ import {
   deleteEnquiry,
   fetchEnquiries,
   fetchProjects,
+  updateEnquiryStatus,
 } from '../../services/api.js'
 import { StatCard } from '../components/dashboard/StatCard.jsx'
 import { StatusBadge } from '../components/dashboard/StatusBadge.jsx'
@@ -24,7 +25,11 @@ import { DeleteEnquiryModal } from '../components/enquiries/DeleteEnquiryModal.j
 import { EnquiryDetailDrawer } from '../components/enquiries/EnquiryDetailDrawer.jsx'
 import { useToast } from '../components/ui/toastContext.js'
 import { ENQUIRY_STATUSES } from '../utils/enquiryConstants.js'
-import { formatDate } from '../utils/formatters.js'
+import {
+  formatDate,
+  formatIndianPhone,
+  parseEnquiryFields,
+} from '../utils/formatters.js'
 
 const PAGE_SIZE = 10
 
@@ -59,9 +64,10 @@ export function EnquiriesPage() {
     total: 0,
   })
 
-  // Drawer & Delete modal
+  // Drawer, Delete modal & inline status update state
   const [detailEnquiryId, setDetailEnquiryId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [updatingStatusId, setUpdatingStatusId] = useState(null)
 
   const hasActiveFilters = Boolean(
     searchInput.trim() || statusFilter || projectFilter,
@@ -165,7 +171,7 @@ export function EnquiriesPage() {
             skip: (page - 1) * PAGE_SIZE,
             limit: PAGE_SIZE,
             status: statusFilter || undefined,
-            projectId: projectFilter ? Number(projectFilter) : undefined,
+            propertyName: projectFilter || undefined,
             search: searchInput.trim() || undefined,
           },
           { signal },
@@ -223,6 +229,24 @@ export function EnquiriesPage() {
     if (nextPage < 1 || nextPage > totalPages || nextPage === safePage) return
     setListState((prev) => ({ ...prev, loading: true, error: null }))
     setPage(nextPage)
+  }
+
+  async function handleInlineStatusChange(enquiry, nextStatus) {
+    if (!nextStatus || nextStatus === enquiry.status || updatingStatusId !== null) {
+      return
+    }
+    setUpdatingStatusId(enquiry.id)
+    try {
+      await updateEnquiryStatus(enquiry.id, nextStatus)
+      toast.success(
+        `Updated "${enquiry.customer_name}" status to "${nextStatus}".`,
+      )
+      triggerRefresh()
+    } catch (err) {
+      toast.error(err?.message || 'Unable to update enquiry status.')
+    } finally {
+      setUpdatingStatusId(null)
+    }
   }
 
   async function handleDeleteConfirm(enquiry) {
@@ -311,8 +335,8 @@ export function EnquiriesPage() {
                 type="search"
                 value={searchInput}
                 onChange={(e) => updateFilter(setSearchInput)(e.target.value)}
-                placeholder="Search name, email, or phone..."
-                aria-label="Search enquiries by name, email, or phone"
+                placeholder="Search name, email, phone, property, or location..."
+                aria-label="Search enquiries by full name, email, phone, property name, or preferred location"
                 className="ps-input pl-9"
               />
             </div>
@@ -339,7 +363,7 @@ export function EnquiriesPage() {
             >
               <option value="">All Properties</option>
               {projects.map((p) => (
-                <option key={p.id} value={p.id}>
+                <option key={p.id} value={p.name}>
                   {p.name}
                 </option>
               ))}
@@ -412,66 +436,105 @@ export function EnquiriesPage() {
             <table className="ps-table">
               <thead>
                 <tr>
-                  <th>Customer</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Related Property</th>
-                  <th>Message Preview</th>
+                  <th>Full Name</th>
+                  <th>Email Address</th>
+                  <th>Phone Number</th>
+                  <th>Property Category</th>
+                  <th>Preferred Location</th>
+                  <th>Property Name</th>
+                  <th>Enquiry Message</th>
                   <th>Status</th>
-                  <th>Submitted</th>
+                  <th>Submitted Date</th>
                   <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {listState.items.map((enquiry) => (
-                  <tr key={enquiry.id}>
-                    <td className="font-medium text-text-primary whitespace-nowrap">
-                      {enquiry.customer_name}
-                    </td>
-                    <td className="text-text-secondary whitespace-nowrap">
-                      {enquiry.email}
-                    </td>
-                    <td className="font-mono text-xs text-text-primary whitespace-nowrap tabular-nums">
-                      {enquiry.phone}
-                    </td>
-                    <td className="text-text-secondary whitespace-nowrap">
-                      {enquiry.project?.name || 'General Enquiry'}
-                    </td>
-                    <td className="text-xs text-text-secondary max-w-[220px] truncate">
-                      {enquiry.message || '—'}
-                    </td>
-                    <td className="whitespace-nowrap">
-                      <StatusBadge status={enquiry.status} />
-                    </td>
-                    <td className="font-mono text-xs text-text-secondary whitespace-nowrap tabular-nums">
-                      {formatDate(enquiry.created_at)}
-                    </td>
-                    <td className="whitespace-nowrap text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setDetailEnquiryId(enquiry.id)}
-                          aria-label={`View enquiry from ${enquiry.customer_name}`}
-                          title="View enquiry details"
-                          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-sm border border-border bg-surface text-xs font-medium text-text-primary hover:bg-surface-secondary cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
-                        >
-                          <Eye size={13} />
-                          View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(enquiry)}
-                          aria-label={`Delete enquiry from ${enquiry.customer_name}`}
-                          title="Delete enquiry"
-                          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-sm border border-border bg-surface text-xs font-medium text-danger hover:bg-danger-soft cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
-                        >
-                          <Trash2 size={13} />
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {listState.items.map((enquiry) => {
+                  const isUpdatingRow = updatingStatusId === enquiry.id
+                  const {
+                    propertyCategory: categoryName,
+                    preferredLocation,
+                    propertyName,
+                    message: cleanMessage,
+                  } = parseEnquiryFields(enquiry)
+
+                  return (
+                    <tr key={enquiry.id}>
+                      <td className="font-medium text-text-primary whitespace-nowrap">
+                        {enquiry.customer_name}
+                      </td>
+                      <td className="text-text-secondary whitespace-nowrap">
+                        {enquiry.email}
+                      </td>
+                      <td className="font-mono text-xs text-text-primary whitespace-nowrap tabular-nums">
+                        {formatIndianPhone(enquiry.phone)}
+                      </td>
+                      <td className="text-text-secondary whitespace-nowrap">
+                        {categoryName}
+                      </td>
+                      <td className="text-text-secondary whitespace-nowrap">
+                        {preferredLocation}
+                      </td>
+                      <td className="text-text-primary whitespace-nowrap">
+                        {propertyName}
+                      </td>
+                      <td
+                        title={cleanMessage || ''}
+                        className="text-xs text-text-secondary max-w-[200px] truncate"
+                      >
+                        {cleanMessage || '—'}
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <StatusBadge status={enquiry.status} />
+                      </td>
+                      <td className="font-mono text-xs text-text-secondary whitespace-nowrap tabular-nums">
+                        {formatDate(enquiry.created_at)}
+                      </td>
+                      <td className="whitespace-nowrap text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDetailEnquiryId(enquiry.id)}
+                            aria-label={`View enquiry from ${enquiry.customer_name}`}
+                            title="View enquiry details"
+                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-sm border border-border bg-surface text-xs font-medium text-text-primary hover:bg-surface-secondary cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
+                          >
+                            <Eye size={13} />
+                            View
+                          </button>
+
+                          <select
+                            value={enquiry.status}
+                            disabled={isUpdatingRow}
+                            onChange={(e) =>
+                              handleInlineStatusChange(enquiry, e.target.value)
+                            }
+                            aria-label={`Update status for ${enquiry.customer_name}`}
+                            title="Update status"
+                            className="h-8 px-2 rounded-sm border border-border bg-surface text-xs font-medium text-text-primary hover:bg-surface-secondary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
+                          >
+                            {ENQUIRY_STATUSES.map((statusOption) => (
+                              <option key={statusOption} value={statusOption}>
+                                {statusOption}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(enquiry)}
+                            aria-label={`Delete enquiry from ${enquiry.customer_name}`}
+                            title="Delete enquiry"
+                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-sm border border-border bg-surface text-xs font-medium text-danger hover:bg-danger-soft cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
+                          >
+                            <Trash2 size={13} />
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

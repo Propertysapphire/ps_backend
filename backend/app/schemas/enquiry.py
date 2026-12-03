@@ -16,23 +16,29 @@ ALLOWED_ENQUIRY_STATUSES = {
 EMAIL_REGEX = re.compile(
     r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$"
 )
-PHONE_ALLOWED_CHARS_REGEX = re.compile(r"^\+?[0-9\s\-().]+$")
+INDIAN_MOBILE_REGEX = re.compile(r"^[6-9]\d{9}$")
+
+
+def _strip_required(value: str, label: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError(f"{label} cannot be empty.")
+    return cleaned
 
 
 class EnquiryCreate(BaseModel):
-    project_id: int | None = Field(default=None, gt=0, description="Optional project ID; omit for general enquiry")
     customer_name: str = Field(..., min_length=1, max_length=150)
     email: str = Field(..., min_length=3, max_length=255)
-    phone: str = Field(..., min_length=7, max_length=30)
+    phone: str = Field(..., min_length=10, max_length=30)
+    property_category: str = Field(..., min_length=1, max_length=100)
+    preferred_location: str = Field(..., min_length=1, max_length=255)
+    property_name: str = Field(..., min_length=1, max_length=255)
     message: str | None = Field(default=None, max_length=2000)
 
     @field_validator("customer_name")
     @classmethod
     def validate_customer_name(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Customer name cannot be empty.")
-        return cleaned
+        return _strip_required(value, "Full name")
 
     @field_validator("email")
     @classmethod
@@ -45,15 +51,29 @@ class EnquiryCreate(BaseModel):
     @field_validator("phone")
     @classmethod
     def validate_phone(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not PHONE_ALLOWED_CHARS_REGEX.match(cleaned):
-            raise ValueError(
-                "Invalid phone number format. Only digits, spaces, hyphens, parentheses, and an optional leading '+' are allowed."
-            )
-        digits = re.sub(r"\D", "", cleaned)
-        if not (7 <= len(digits) <= 15):
-            raise ValueError("Phone number must contain between 7 and 15 digits.")
-        return cleaned
+        digits = re.sub(r"\D", "", value.strip())
+        if len(digits) == 12 and digits.startswith("91"):
+            digits = digits[2:]
+        elif len(digits) == 11 and digits.startswith("0"):
+            digits = digits[1:]
+        if not INDIAN_MOBILE_REGEX.match(digits):
+            raise ValueError("Phone number must be a valid 10-digit Indian mobile number.")
+        return digits
+
+    @field_validator("property_category")
+    @classmethod
+    def validate_property_category(cls, value: str) -> str:
+        return _strip_required(value, "Property category")
+
+    @field_validator("preferred_location")
+    @classmethod
+    def validate_preferred_location(cls, value: str) -> str:
+        return _strip_required(value, "Preferred location")
+
+    @field_validator("property_name")
+    @classmethod
+    def validate_property_name(cls, value: str) -> str:
+        return _strip_required(value, "Property name")
 
     @field_validator("message")
     @classmethod
@@ -78,27 +98,20 @@ class EnquiryStatusUpdate(BaseModel):
         raise ValueError(f"Invalid enquiry status '{value}'. Allowed values: {allowed_list}.")
 
 
-class EnquiryProjectRef(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    slug: str
-
-
 class EnquiryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    project_id: int | None = None
     customer_name: str
     email: str
     phone: str
+    property_category: str | None = None
+    preferred_location: str | None = None
+    property_name: str | None = None
     message: str | None = None
     status: str
     created_at: datetime
     updated_at: datetime
-    project: EnquiryProjectRef | None = None
 
 
 class EnquiryListResponse(BaseModel):

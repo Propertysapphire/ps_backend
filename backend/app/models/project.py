@@ -58,9 +58,3 @@ class Project(Base):
         cascade="all, delete-orphan",
         passive_deletes=True
     )
-
-    enquiries = relationship(
-        "Enquiry",
-        back_populates="project",
-        passive_deletes=True
-    )

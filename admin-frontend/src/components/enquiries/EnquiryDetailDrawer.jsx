@@ -3,8 +3,10 @@ import {
   AlertCircle,
   Building2,
   Calendar,
+  FolderTree,
   Loader2,
   Mail,
+  MapPin,
   Phone,
   Trash2,
   User,
@@ -12,7 +14,11 @@ import {
 } from 'lucide-react'
 import { getEnquiryById, updateEnquiryStatus } from '../../../services/api.js'
 import { ENQUIRY_STATUSES } from '../../utils/enquiryConstants.js'
-import { formatDate } from '../../utils/formatters.js'
+import {
+  formatDate,
+  formatIndianPhone,
+  parseEnquiryFields,
+} from '../../utils/formatters.js'
 import { StatusBadge } from '../dashboard/StatusBadge.jsx'
 import { useToast } from '../ui/toastContext.js'
 
@@ -87,6 +93,7 @@ export function EnquiryDetailDrawer({
   }
 
   const enquiry = state.enquiry
+  const parsedEnquiry = parseEnquiryFields(enquiry)
 
   return (
     <div
@@ -175,21 +182,41 @@ export function EnquiryDetailDrawer({
                   </div>
                   <div className="flex items-center gap-2 font-mono text-text-primary">
                     <Phone size={14} className="text-text-secondary shrink-0" />
-                    <span>{enquiry.phone}</span>
+                    <span>{formatIndianPhone(enquiry.phone)}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Related Property */}
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2">
-                  Related Property
-                </h3>
-                <div className="flex items-center gap-2.5 p-3 rounded-sm bg-surface-secondary border border-border text-sm">
-                  <Building2 size={16} className="text-primary shrink-0" />
-                  <span className="font-medium text-text-primary">
-                    {enquiry.project?.name || 'General Enquiry'}
-                  </span>
+              {/* Property & Location Details (All 7 Enquiry Fields) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3 rounded-sm bg-surface-secondary border border-border">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <FolderTree size={12} className="text-primary" />
+                    Category
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-text-primary">
+                    {parsedEnquiry.propertyCategory}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-sm bg-surface-secondary border border-border">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <MapPin size={12} className="text-primary" />
+                    Preferred Location
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-text-primary">
+                    {parsedEnquiry.preferredLocation}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-sm bg-surface-secondary border border-border">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <Building2 size={12} className="text-primary" />
+                    Property Name
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-text-primary">
+                    {parsedEnquiry.propertyName}
+                  </p>
                 </div>
               </div>
 
@@ -199,7 +226,7 @@ export function EnquiryDetailDrawer({
                   Customer Message
                 </h3>
                 <div className="p-4 rounded-sm bg-surface-secondary border border-border text-sm text-text-primary whitespace-pre-line min-h-24">
-                  {enquiry.message || 'No message provided.'}
+                  {parsedEnquiry.message || 'No message provided.'}
                 </div>
               </div>
 

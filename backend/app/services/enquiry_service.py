@@ -9,35 +9,23 @@ from typing import Any
 from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 
 from app.models.enquiry import Enquiry
-from app.models.project import Project
 from app.schemas.enquiry import EnquiryCreate
 
 logger = logging.getLogger(__name__)
 
 
-def _ensure_project_exists(db: Session, project_id: int) -> None:
-    """Verify that the referenced project exists."""
-    exists = db.scalar(select(Project.id).where(Project.id == project_id).limit(1))
-    if exists is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project with id {project_id} not found.",
-        )
-
-
 def submit_enquiry(db: Session, payload: EnquiryCreate) -> Enquiry:
-    """Create a new enquiry with default status 'New'."""
-    if payload.project_id is not None:
-        _ensure_project_exists(db, payload.project_id)
-
+    """Create a new enquiry with plain-text category and property name."""
     enquiry = Enquiry(
-        project_id=payload.project_id,
         customer_name=payload.customer_name,
         email=payload.email,
         phone=payload.phone,
+        property_category=payload.property_category,
+        preferred_location=payload.preferred_location,
+        property_name=payload.property_name,
         message=payload.message,
         status="New",
     )
@@ -49,7 +37,7 @@ def submit_enquiry(db: Session, payload: EnquiryCreate) -> Enquiry:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid enquiry data or project reference.",
+            detail="Invalid enquiry data.",
         )
     except SQLAlchemyError:
         db.rollback()
@@ -67,15 +55,19 @@ def get_enquiries(
     skip: int = 0,
     limit: int = 20,
     status_filter: str | None = None,
-    project_id: int | None = None,
+    property_name: str | None = None,
+    property_category: str | None = None,
     search: str | None = None,
 ) -> dict[str, Any]:
-    """List enquiries with pagination, filtering, search, and eager-loaded project info."""
+    """List enquiries with pagination, filtering, search, and newest-first sorting."""
     filters = []
     if status_filter is not None and status_filter.strip():
         filters.append(func.lower(Enquiry.status) == status_filter.strip().lower())
-    if project_id is not None:
-        filters.append(Enquiry.project_id == project_id)
+    if property_name is not None and property_name.strip():
+        filters.append(func.lower(Enquiry.property_name) == property_name.strip().lower())
+    if property_category is not None and property_category.strip():
+        filters.append(func.lower(Enquiry.property_category) == property_category.strip().lower())
+
     if search is not None and search.strip():
         term = f"%{search.strip()}%"
         filters.append(
@@ -83,10 +75,13 @@ def get_enquiries(
                 Enquiry.customer_name.ilike(term),
                 Enquiry.email.ilike(term),
                 Enquiry.phone.ilike(term),
+                Enquiry.preferred_location.ilike(term),
+                Enquiry.property_name.ilike(term),
+                Enquiry.property_category.ilike(term),
             )
         )
 
-    items_stmt = select(Enquiry).options(joinedload(Enquiry.project))
+    items_stmt = select(Enquiry)
     count_stmt = select(func.count(Enquiry.id))
 
     if filters:
@@ -99,7 +94,7 @@ def get_enquiries(
         .limit(limit)
     )
 
-    items = list(db.scalars(items_stmt).unique().all())
+    items = list(db.scalars(items_stmt).all())
     total = db.scalar(count_stmt) or 0
 
     return {
@@ -111,13 +106,8 @@ def get_enquiries(
 
 
 def get_enquiry_by_id(db: Session, enquiry_id: int) -> Enquiry:
-    """Retrieve a single enquiry by ID with related project info, or raise 404."""
-    stmt = (
-        select(Enquiry)
-        .options(joinedload(Enquiry.project))
-        .where(Enquiry.id == enquiry_id)
-    )
-    enquiry = db.scalars(stmt).unique().first()
+    """Retrieve a single enquiry by ID, or raise 404."""
+    enquiry = db.get(Enquiry, enquiry_id)
     if enquiry is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -146,7 +136,7 @@ def update_enquiry_status(
             detail="Unable to update enquiry status due to a database error.",
         )
 
-    return get_enquiry_by_id(db, enquiry_id)
+    return get_enquiry_by_id(db, enquiry.id)
 
 
 def delete_enquiry(db: Session, enquiry_id: int) -> int:

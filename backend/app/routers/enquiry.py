@@ -30,8 +30,9 @@ def list_enquiries_endpoint(
     skip: int = Query(default=0, ge=0, description="Number of records to skip"),
     limit: int = Query(default=20, ge=1, le=100, description="Maximum records to return"),
     status_filter: str | None = Query(default=None, alias="status", description="Filter by enquiry status"),
-    project_id: int | None = Query(default=None, gt=0, description="Filter by project ID"),
-    search: str | None = Query(default=None, description="Search by customer name, email, or phone"),
+    property_name: str | None = Query(default=None, description="Filter by property name"),
+    property_category: str | None = Query(default=None, description="Filter by property category"),
+    search: str | None = Query(default=None, description="Search by customer name, email, phone, property name, or location"),
     db: Session = Depends(get_db),
 ) -> EnquiryListResponse:
     """List enquiries with pagination, filtering, search, and newest-first sorting."""
@@ -40,7 +41,8 @@ def list_enquiries_endpoint(
         skip=skip,
         limit=limit,
         status_filter=status_filter,
-        project_id=project_id,
+        property_name=property_name,
+        property_category=property_category,
         search=search,
     )
 
