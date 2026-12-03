@@ -7,7 +7,10 @@ import {
   Settings,
 } from 'lucide-react'
 import { AdminShell } from './components/layout/AdminShell.jsx'
+import { CategoriesPage } from './pages/CategoriesPage.jsx'
 import { DashboardPage } from './pages/DashboardPage.jsx'
+import { EnquiriesPage } from './pages/EnquiriesPage.jsx'
+import { PropertiesPage } from './pages/PropertiesPage.jsx'
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -75,29 +78,11 @@ function App() {
     >
       {activeRoute === 'dashboard' && <DashboardPage onNavigate={navigate} />}
 
-      {activeRoute === 'categories' && (
-        <SectionPlaceholder
-          title="Categories Management"
-          description="Category CRUD management will be implemented in the next task."
-          onBack={() => navigate('dashboard')}
-        />
-      )}
+      {activeRoute === 'categories' && <CategoriesPage />}
 
-      {activeRoute === 'properties' && (
-        <SectionPlaceholder
-          title="Properties Management"
-          description="Property CRUD and image upload management will be implemented in an upcoming task."
-          onBack={() => navigate('dashboard')}
-        />
-      )}
+      {activeRoute === 'properties' && <PropertiesPage />}
 
-      {activeRoute === 'enquiries' && (
-        <SectionPlaceholder
-          title="Enquiries Management"
-          description="Enquiry review and status management will be implemented in an upcoming task."
-          onBack={() => navigate('dashboard')}
-        />
-      )}
+      {activeRoute === 'enquiries' && <EnquiriesPage />}
 
       {activeRoute === 'settings' && (
         <SectionPlaceholder
