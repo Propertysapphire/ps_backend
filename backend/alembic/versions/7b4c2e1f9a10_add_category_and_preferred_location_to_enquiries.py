@@ -19,23 +19,55 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    """Add nullable category_id and preferred_location columns preserving existing enquiries."""
-    op.add_column('enquiries', sa.Column('category_id', sa.Integer(), nullable=True))
-    op.add_column('enquiries', sa.Column('preferred_location', sa.String(length=255), nullable=True))
-    op.create_index(op.f('ix_enquiries_category_id'), 'enquiries', ['category_id'], unique=False)
-    op.create_foreign_key(
-        'fk_enquiries_category_id_categories',
-        'enquiries',
-        'categories',
-        ['category_id'],
-        ['id'],
-        ondelete='SET NULL',
-    )
+    """Add nullable category_id and preferred_location columns idempotently."""
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    existing_cols = {col['name'] for col in inspector.get_columns('enquiries')}
+    existing_indexes = {idx['name'] for idx in inspector.get_indexes('enquiries')}
+    existing_fk_cols = {
+        col
+        for fk in inspector.get_foreign_keys('enquiries')
+        for col in (fk.get('constrained_columns') or [])
+    }
+
+    if 'category_id' not in existing_cols:
+        op.add_column('enquiries', sa.Column('category_id', sa.Integer(), nullable=True))
+
+    if 'preferred_location' not in existing_cols:
+        op.add_column('enquiries', sa.Column('preferred_location', sa.String(length=255), nullable=True))
+
+    ix_name = op.f('ix_enquiries_category_id')
+    if ix_name not in existing_indexes:
+        op.create_index(ix_name, 'enquiries', ['category_id'], unique=False)
+
+    if 'category_id' not in existing_fk_cols:
+        op.create_foreign_key(
+            'fk_enquiries_category_id_categories',
+            'enquiries',
+            'categories',
+            ['category_id'],
+            ['id'],
+            ondelete='SET NULL',
+        )
 
 
 def downgrade() -> None:
-    """Remove category_id and preferred_location columns from enquiries."""
-    op.drop_constraint('fk_enquiries_category_id_categories', 'enquiries', type_='foreignkey')
-    op.drop_index(op.f('ix_enquiries_category_id'), table_name='enquiries')
-    op.drop_column('enquiries', 'preferred_location')
-    op.drop_column('enquiries', 'category_id')
+    """Remove category_id and preferred_location columns idempotently."""
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    existing_cols = {col['name'] for col in inspector.get_columns('enquiries')}
+    existing_indexes = {idx['name'] for idx in inspector.get_indexes('enquiries')}
+
+    for fk in inspector.get_foreign_keys('enquiries'):
+        if 'category_id' in (fk.get('constrained_columns') or []) and fk.get('name'):
+            op.drop_constraint(fk['name'], 'enquiries', type_='foreignkey')
+
+    ix_name = op.f('ix_enquiries_category_id')
+    if ix_name in existing_indexes:
+        op.drop_index(ix_name, table_name='enquiries')
+
+    if 'preferred_location' in existing_cols:
+        op.drop_column('enquiries', 'preferred_location')
+
+    if 'category_id' in existing_cols:
+        op.drop_column('enquiries', 'category_id')
