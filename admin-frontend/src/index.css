@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  /* Colors */
+  --color-bg: var(--ps-bg);
+  --color-surface: var(--ps-surface);
+  --color-surface-secondary: var(--ps-surface-secondary);
+  --color-primary: var(--ps-primary);
+  --color-primary-hover: var(--ps-primary-hover);
+  --color-primary-soft: var(--ps-primary-soft);
+  --color-text-primary: var(--ps-text-primary);
+  --color-text-secondary: var(--ps-text-secondary);
+  --color-text-on-primary: var(--ps-text-on-primary);
+  --color-border: var(--ps-border);
+  --color-accent: var(--ps-accent);
+  --color-success: var(--ps-success);
+  --color-success-soft: var(--ps-success-soft);
+  --color-warning: var(--ps-warning);
+  --color-warning-soft: var(--ps-warning-soft);
+  --color-danger: var(--ps-danger);
+  --color-danger-soft: var(--ps-danger-soft);
+  --color-focus-ring: var(--ps-focus-ring);
+
+  /* Typography */
+  --font-heading: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Shadows */
+  --shadow-sm: var(--ps-shadow-sm);
+  --shadow-md: var(--ps-shadow-md);
+}
+
+@layer base {
+  html,
+  body {
+    @apply min-h-full bg-bg text-text-primary font-body text-sm antialiased transition-colors duration-150;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-semibold text-text-primary tracking-tight;
+  }
+
+  code,
+  kbd,
+  pre {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@layer components {
+  .ps-card {
+    @apply bg-surface border border-border rounded-md shadow-sm p-5 transition-colors duration-150;
+  }
+
+  .ps-btn {
+    @apply inline-flex items-center justify-center gap-2 h-9.5 px-4 rounded-sm font-body text-sm font-medium leading-none cursor-pointer border border-transparent transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .ps-btn-primary {
+    @apply bg-primary text-text-on-primary hover:bg-primary-hover;
+  }
+
+  .ps-btn-secondary {
+    @apply bg-surface text-text-primary border-border hover:bg-surface-secondary;
+  }
+
+  .ps-label {
+    @apply block mb-2 text-[13px] font-medium text-text-primary;
+  }
+
+  .ps-input {
+    @apply w-full h-10 px-3 bg-surface text-text-primary border border-border rounded-sm text-sm placeholder:text-text-secondary transition-colors duration-150 focus:outline-none focus:border-primary focus:ring-3 focus:ring-focus-ring;
+  }
+
+  .ps-table-wrap {
+    @apply w-full overflow-x-auto bg-surface border border-border rounded-md;
+  }
+
+  .ps-table {
+    @apply w-full border-collapse text-left;
+  }
+
+  .ps-table th {
+    @apply py-3 px-4 bg-surface-secondary text-text-secondary text-xs font-semibold uppercase tracking-wider border-b border-border;
+  }
+
+  .ps-table td {
+    @apply py-3 px-4 text-text-primary border-b border-border;
+  }
+
+  .ps-table tbody tr {
+    @apply transition-colors duration-150 hover:bg-surface-secondary;
+  }
+
+  .ps-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .ps-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium leading-snug;
+  }
+
+  .ps-badge-success {
+    @apply bg-success-soft text-success;
+  }
+
+  .ps-badge-warning {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ps-badge-danger {
+    @apply bg-danger-soft text-danger;
+  }
+}

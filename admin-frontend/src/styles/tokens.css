@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Property Sapphire — Design System CSS Variables (Coffee & Ivory)
+   Mapped to Tailwind v4 @theme tokens in src/index.css. See THEME.md.
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Light Theme — Coffee & White */
+  --ps-bg: #f5f1eb;
+  --ps-surface: #ffffff;
+  --ps-surface-secondary: #faf8f5;
+  --ps-primary: #76543c;
+  --ps-primary-hover: #62432f;
+  --ps-primary-soft: #ede3d9;
+  --ps-text-primary: #30251f;
+  --ps-text-secondary: #82766d;
+  --ps-text-on-primary: #ffffff;
+  --ps-border: #e8e0d8;
+  --ps-accent: #a98261;
+
+  /* Semantic Status Colors */
+  --ps-success: #477a5a;
+  --ps-success-soft: rgba(71, 122, 90, 0.12);
+  --ps-warning: #b5843d;
+  --ps-warning-soft: rgba(181, 132, 61, 0.14);
+  --ps-danger: #b6534b;
+  --ps-danger-soft: rgba(182, 83, 75, 0.12);
+
+  /* Focus & Shadows */
+  --ps-focus-ring: rgba(118, 84, 60, 0.25);
+  --ps-shadow-sm: 0 1px 2px rgba(48, 37, 31, 0.05), 0 1px 3px rgba(48, 37, 31, 0.04);
+  --ps-shadow-md: 0 4px 12px rgba(48, 37, 31, 0.07), 0 2px 4px rgba(48, 37, 31, 0.04);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Dark Theme — Black & Coffee */
+  --ps-bg: #121212;
+  --ps-surface: #1e1b18;
+  --ps-surface-secondary: #28231f;
+  --ps-primary: #a98261;
+  --ps-primary-hover: #bd9979;
+  --ps-primary-soft: #392d24;
+  --ps-text-primary: #f2eae2;
+  --ps-text-secondary: #b0a399;
+  --ps-text-on-primary: #121212;
+  --ps-border: #39312a;
+  --ps-accent: #c3a17f;
+
+  /* Semantic Status Colors */
+  --ps-success: #78a887;
+  --ps-success-soft: rgba(120, 168, 135, 0.16);
+  --ps-warning: #d0a35d;
+  --ps-warning-soft: rgba(208, 163, 93, 0.16);
+  --ps-danger: #d47a70;
+  --ps-danger-soft: rgba(212, 122, 112, 0.16);
+
+  /* Focus & Shadows */
+  --ps-focus-ring: rgba(169, 130, 97, 0.32);
+  --ps-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ps-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
