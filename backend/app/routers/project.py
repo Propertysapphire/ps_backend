@@ -1,0 +1,110 @@
+"""FastAPI router for Project CRUD endpoints."""
+
+from decimal import Decimal
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.schemas.project import (
+    ProjectCreate,
+    ProjectDeleteResponse,
+    ProjectListResponse,
+    ProjectOut,
+    ProjectUpdate,
+)
+from app.services import project_service
+
+router = APIRouter(prefix="/api/projects", tags=["Projects"])
+
+
+@router.post("", response_model=ProjectOut, status_code=status.HTTP_201_CREATED)
+def create_project_endpoint(
+    payload: ProjectCreate,
+    db: Session = Depends(get_db),
+) -> ProjectOut:
+    """Create a new real estate project with dynamic details."""
+    return project_service.create_project(db=db, payload=payload)
+
+
+@router.get("", response_model=ProjectListResponse)
+def list_projects_endpoint(
+    skip: int = Query(default=0, ge=0, description="Number of records to skip"),
+    limit: int = Query(default=20, ge=1, le=100, description="Maximum records to return"),
+    category_id: int | None = Query(default=None, gt=0, description="Filter by category ID"),
+    location: str | None = Query(default=None, description="Filter by location (partial match)"),
+    min_price: Decimal | None = Query(default=None, gt=0, description="Minimum price filter"),
+    max_price: Decimal | None = Query(default=None, gt=0, description="Maximum price filter"),
+    status_filter: str | None = Query(default=None, alias="status", description="Filter by project status"),
+    is_featured: bool | None = Query(default=None, description="Filter by featured flag"),
+    search: str | None = Query(default=None, description="Search by project name"),
+    sort_by: Literal["newest", "price_asc", "price_desc"] = Query(
+        default="newest",
+        description="Sort order: newest, price_asc, or price_desc",
+    ),
+    db: Session = Depends(get_db),
+) -> ProjectListResponse:
+    """List projects with filtering, search, sorting, and pagination."""
+    return project_service.get_projects(
+        db=db,
+        skip=skip,
+        limit=limit,
+        category_id=category_id,
+        location=location,
+        min_price=min_price,
+        max_price=max_price,
+        status_filter=status_filter,
+        is_featured=is_featured,
+        search=search,
+        sort_by=sort_by,
+    )
+
+
+@router.get("/slug/{slug}", response_model=ProjectOut)
+def get_project_by_slug_endpoint(
+    slug: str,
+    db: Session = Depends(get_db),
+) -> ProjectOut:
+    """Get complete project information by URL-friendly slug."""
+    return project_service.get_project_by_slug(db=db, slug=slug)
+
+
+@router.get("/{project_id}", response_model=ProjectOut)
+def get_project_by_id_endpoint(
+    project_id: int,
+    db: Session = Depends(get_db),
+) -> ProjectOut:
+    """Get complete project information by ID."""
+    return project_service.get_project_by_id(db=db, project_id=project_id)
+
+
+@router.put("/{project_id}", response_model=ProjectOut)
+def update_project_endpoint(
+    project_id: int,
+    payload: ProjectUpdate,
+    db: Session = Depends(get_db),
+) -> ProjectOut:
+    """Update a project's fields and/or details."""
+    return project_service.update_project(db=db, project_id=project_id, payload=payload)
+
+
+@router.delete("/{project_id}", response_model=ProjectDeleteResponse)
+async def delete_project_endpoint(
+    project_id: int,
+    db: Session = Depends(get_db),
+) -> ProjectDeleteResponse:
+    """Delete a project, its database relations, and its Cloudinary assets."""
+    result = await project_service.delete_project(db=db, project_id=project_id)
+    failed = result["cloudinary_cleanup"]["failed"]
+    message = (
+        "Project deleted; some Cloudinary assets failed cleanup and require retry."
+        if failed
+        else "Project and associated Cloudinary images deleted successfully."
+    )
+    return ProjectDeleteResponse(
+        success=True,
+        message=message,
+        deleted_id=result["deleted_id"],
+        cloudinary_cleanup=result["cloudinary_cleanup"],
+    )
