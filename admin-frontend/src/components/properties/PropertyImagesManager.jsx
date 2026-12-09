@@ -149,17 +149,15 @@ export function PropertyImagesManager({
     if (mainInputRef.current) mainInputRef.current.value = ''
   }
 
-  function handleStageGalleryFiles(fileList) {
+  async function handleStageGalleryFiles(fileList) {
     const incoming = Array.from(fileList || [])
     if (incoming.length === 0) return
 
-    const currentCount = isEdit
-      ? stagedGallery.length
-      : queuedGalleryFiles.length
+    const currentCount = isEdit ? 0 : queuedGalleryFiles.length
 
     if (currentCount + incoming.length > MAX_BATCH_FILES) {
       setValidationError(
-        `You can stage up to ${MAX_BATCH_FILES} gallery images per upload batch.`,
+        `You can upload up to ${MAX_BATCH_FILES} gallery images per batch.`,
       )
       return
     }
@@ -179,35 +177,22 @@ export function PropertyImagesManager({
     }
 
     setValidationError(null)
-    const updated = [...stagedGallery, ...nextEntries]
-    setStagedGallery(updated)
-    if (!isEdit) {
-      onQueueGalleryFiles?.(updated.map((item) => item.file))
-    }
     if (galleryInputRef.current) galleryInputRef.current.value = ''
-  }
 
-  function handleRemoveStagedGallery(entryId) {
-    const target = stagedGallery.find((item) => item.id === entryId)
-    if (target?.previewUrl) revokePreview(target.previewUrl)
-    const updated = stagedGallery.filter((item) => item.id !== entryId)
-    setStagedGallery(updated)
     if (!isEdit) {
+      const updated = [...stagedGallery, ...nextEntries]
+      setStagedGallery(updated)
       onQueueGalleryFiles?.(updated.map((item) => item.file))
+      return
     }
-  }
 
-  async function handleUploadStagedGallery() {
-    if (!isEdit || stagedGallery.length === 0 || uploadingGallery) return
+    // Edit mode: upload gallery images immediately on select/drop
     setUploadingGallery(true)
-    setValidationError(null)
-
     try {
-      const files = stagedGallery.map((entry) => entry.file)
+      const files = nextEntries.map((entry) => entry.file)
       const res = await uploadProjectGalleryImages(projectId, files)
 
-      stagedGallery.forEach((entry) => revokePreview(entry.previewUrl))
-      setStagedGallery([])
+      nextEntries.forEach((entry) => revokePreview(entry.previewUrl))
 
       if (res.failed && res.failed.length > 0) {
         toast.error(res.message || 'Some gallery images failed to upload.')
@@ -222,9 +207,20 @@ export function PropertyImagesManager({
       )
       onProjectUpdated?.({ images: nextImages })
     } catch (err) {
+      nextEntries.forEach((entry) => revokePreview(entry.previewUrl))
       toast.error(err?.message || 'Failed to upload gallery images.')
     } finally {
       setUploadingGallery(false)
+    }
+  }
+
+  function handleRemoveStagedGallery(entryId) {
+    const target = stagedGallery.find((item) => item.id === entryId)
+    if (target?.previewUrl) revokePreview(target.previewUrl)
+    const updated = stagedGallery.filter((item) => item.id !== entryId)
+    setStagedGallery(updated)
+    if (!isEdit) {
+      onQueueGalleryFiles?.(updated.map((item) => item.file))
     }
   }
 
@@ -427,26 +423,11 @@ export function PropertyImagesManager({
               each).
             </p>
           </div>
-          {isEdit && stagedGallery.length > 0 && (
-            <button
-              type="button"
-              onClick={handleUploadStagedGallery}
-              disabled={disabled || uploadingGallery}
-              className="ps-btn ps-btn-primary h-8 px-3 text-xs"
-            >
-              {uploadingGallery ? (
-                <>
-                  <Loader2 size={13} className="animate-spin" />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  <UploadCloud size={13} />
-                  Upload {stagedGallery.length} Image
-                  {stagedGallery.length > 1 ? 's' : ''}
-                </>
-              )}
-            </button>
+          {uploadingGallery && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+              <Loader2 size={14} className="animate-spin" />
+              Uploading...
+            </span>
           )}
         </div>
 

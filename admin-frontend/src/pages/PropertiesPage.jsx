@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Image as ImageIcon,
   MapPin,
   PauseCircle,
   Pencil,
@@ -18,6 +19,7 @@ import {
 import {
   createProject,
   deleteProject,
+  fetchBuilders,
   fetchCategories,
   fetchProjects,
   setProjectMainImage,
@@ -49,8 +51,9 @@ export function PropertiesPage() {
     featured: null,
   })
 
-  // Categories for filter & form dropdown
+  // Categories & builders for filter & form dropdown
   const [categories, setCategories] = useState([])
+  const [builders, setBuilders] = useState([])
 
   // Filters, search, sort & pagination
   const [searchInput, setSearchInput] = useState('')
@@ -83,26 +86,26 @@ export function PropertiesPage() {
       sortBy !== 'newest',
   )
 
-  // Fetch categories once (and on refresh) for filter + form dropdown
+  // Fetch categories & builders once (and on refresh) for filter + form dropdown
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
 
-    async function loadCategories() {
-      try {
-        const data = await fetchCategories(
-          { skip: 0, limit: 100 },
-          { signal },
-        )
-        if (!signal.aborted) {
-          setCategories(data.items || [])
-        }
-      } catch {
-        // Non-blocking for table; form modal handles empty list gracefully
+    async function loadDropdownOptions() {
+      const [catRes, builderRes] = await Promise.allSettled([
+        fetchCategories({ skip: 0, limit: 100 }, { signal }),
+        fetchBuilders({ skip: 0, limit: 100 }, { signal }),
+      ])
+      if (signal.aborted) return
+      if (catRes.status === 'fulfilled') {
+        setCategories(catRes.value.items || [])
+      }
+      if (builderRes.status === 'fulfilled') {
+        setBuilders(builderRes.value.items || [])
       }
     }
 
-    loadCategories()
+    loadDropdownOptions()
     return () => controller.abort()
   }, [refreshTick])
 
@@ -637,6 +640,22 @@ export function PropertiesPage() {
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
+                          onClick={() =>
+                            setFormModal({
+                              mode: 'edit',
+                              projectId: property.id,
+                              initialTab: 'images',
+                            })
+                          }
+                          aria-label={`Manage images for ${property.name}`}
+                          title="Manage images"
+                          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-sm border border-border bg-surface text-xs font-medium text-primary hover:bg-primary-soft cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
+                        >
+                          <ImageIcon size={13} />
+                          Images
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setDetailProjectId(property.id)}
                           aria-label={`View details for ${property.name}`}
                           title="View details"
@@ -735,7 +754,9 @@ export function PropertiesPage() {
           }
           mode={formModal.mode}
           projectId={formModal.projectId}
+          initialTab={formModal.initialTab || 'details'}
           categories={categories}
+          builders={builders}
           onClose={() => {
             const wasEdit = formModal.mode === 'edit'
             setFormModal(null)

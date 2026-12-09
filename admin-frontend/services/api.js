@@ -1,4 +1,4 @@
-export const VITE_API_BASE_URL = "https://property-sapphire-backend.onrender.com/";
+export const VITE_API_BASE_URL = "http://127.0.0.1:8000";
 
 const BASE_URL = (
   import.meta.env?.VITE_API_BASE_URL || VITE_API_BASE_URL
@@ -77,7 +77,9 @@ export function fetchProjects(
     skip = 0,
     limit = 20,
     categoryId,
+    builderId,
     location,
+    city,
     status,
     isFeatured,
     search,
@@ -90,7 +92,9 @@ export function fetchProjects(
       skip,
       limit,
       category_id: categoryId,
+      builder_id: builderId,
       location,
+      city,
       status,
       is_featured: isFeatured,
       search,
@@ -260,6 +264,84 @@ export function updateEnquiryStatus(enquiryId, status) {
 
 export function deleteEnquiry(enquiryId) {
   return request(`/api/enquiries/${enquiryId}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchDashboardStats(options = {}) {
+  return request("/api/dashboard/stats", {
+    signal: options.signal,
+  });
+}
+
+export function fetchBuilders(
+  { skip = 0, limit = 50, status, search } = {},
+  options = {},
+) {
+  return request("/api/builders", {
+    params: { skip, limit, status, search },
+    signal: options.signal,
+  });
+}
+
+export function getBuilderById(builderId, options = {}) {
+  return request(`/api/builders/${builderId}`, {
+    signal: options.signal,
+  });
+}
+
+export function createBuilder(payload) {
+  return request("/api/builders", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function updateBuilder(builderId, payload) {
+  return request(`/api/builders/${builderId}`, {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export function deleteBuilder(builderId) {
+  return request(`/api/builders/${builderId}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchTestimonials(
+  { skip = 0, limit = 20, status } = {},
+  options = {},
+) {
+  return request("/api/testimonials", {
+    params: { skip, limit, status },
+    signal: options.signal,
+  });
+}
+
+export function getTestimonialById(testimonialId, options = {}) {
+  return request(`/api/testimonials/${testimonialId}`, {
+    signal: options.signal,
+  });
+}
+
+export function createTestimonial(payload) {
+  return request("/api/testimonials", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function updateTestimonial(testimonialId, payload) {
+  return request(`/api/testimonials/${testimonialId}`, {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export function deleteTestimonial(testimonialId) {
+  return request(`/api/testimonials/${testimonialId}`, {
     method: "DELETE",
   });
 }

@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.models.builder import Builder
 from app.models.category import Category
 from app.models.project import Project
 from app.models.project_detail import ProjectDetail
@@ -45,6 +46,16 @@ def _ensure_category_exists(db: Session, category_id: int) -> None:
         )
 
 
+def _ensure_builder_exists(db: Session, builder_id: int) -> None:
+    """Verify that the referenced builder exists."""
+    exists = db.scalar(select(Builder.id).where(Builder.id == builder_id).limit(1))
+    if exists is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Builder with id {builder_id} not found.",
+        )
+
+
 def _ensure_unique_project(
     db: Session,
     name: str,
@@ -69,9 +80,10 @@ def _ensure_unique_project(
 
 
 def _load_full_project_query():
-    """Return a select(Project) query with category, images, and details eager-loaded."""
+    """Return a select(Project) query with category, builder, images, and details eager-loaded."""
     return select(Project).options(
         joinedload(Project.category),
+        joinedload(Project.builder),
         selectinload(Project.images),
         selectinload(Project.details),
     )
@@ -86,17 +98,24 @@ def _sort_project_images(project: Project) -> Project:
 def create_project(db: Session, payload: ProjectCreate) -> Project:
     """Create a new project along with its dynamic project details."""
     _ensure_category_exists(db, payload.category_id)
+    if payload.builder_id is not None:
+        _ensure_builder_exists(db, payload.builder_id)
     slug = _generate_slug(payload.name)
     _ensure_unique_project(db, payload.name, slug)
 
     project = Project(
         category_id=payload.category_id,
+        builder_id=payload.builder_id,
         name=payload.name,
         slug=slug,
         short_description=payload.short_description,
         description=payload.description,
         location=payload.location,
+        city=payload.city,
         price=payload.price,
+        price_label=payload.price_label,
+        rera_id=payload.rera_id,
+        possession=payload.possession,
         status=payload.status,
         is_featured=payload.is_featured,
     )
@@ -134,20 +153,27 @@ def get_projects(
     skip: int = 0,
     limit: int = 20,
     category_id: int | None = None,
+    builder_id: int | None = None,
     location: str | None = None,
+    city: str | None = None,
     min_price: Decimal | None = None,
     max_price: Decimal | None = None,
     status_filter: str | None = None,
     is_featured: bool | None = None,
     search: str | None = None,
-    sort_by: Literal["newest", "price_asc", "price_desc"] = "newest",
+    sort_by: Literal["newest", "price_asc", "price_desc", "name_asc"] = "newest",
 ) -> dict[str, Any]:
-    """List projects with filtering, search, sorting, and pagination without loading gallery images."""
+    """List projects with filtering, search, sorting, and pagination."""
     filters = []
     if category_id is not None:
         filters.append(Project.category_id == category_id)
+    if builder_id is not None:
+        filters.append(Project.builder_id == builder_id)
     if location is not None and location.strip():
-        filters.append(Project.location.ilike(f"%{location.strip()}%"))
+        loc_term = f"%{location.strip()}%"
+        filters.append(or_(Project.location.ilike(loc_term), Project.city.ilike(loc_term)))
+    if city is not None and city.strip():
+        filters.append(Project.city.ilike(f"%{city.strip()}%"))
     if min_price is not None:
         filters.append(Project.price >= min_price)
     if max_price is not None:
@@ -156,11 +182,30 @@ def get_projects(
         filters.append(func.lower(Project.status) == status_filter.strip().lower())
     if is_featured is not None:
         filters.append(Project.is_featured == is_featured)
-    if search is not None and search.strip():
-        filters.append(Project.name.ilike(f"%{search.strip()}%"))
 
-    items_stmt = select(Project).options(joinedload(Project.category))
+    has_search = search is not None and bool(search.strip())
+    if has_search:
+        search_term = f"%{search.strip()}%"
+        filters.append(
+            or_(
+                Project.name.ilike(search_term),
+                Project.location.ilike(search_term),
+                Project.city.ilike(search_term),
+                Builder.name.ilike(search_term),
+            )
+        )
+
+    items_stmt = select(Project).options(
+        joinedload(Project.category),
+        joinedload(Project.builder),
+        selectinload(Project.images),
+        selectinload(Project.details),
+    )
     count_stmt = select(func.count(Project.id))
+
+    if has_search:
+        items_stmt = items_stmt.outerjoin(Project.builder)
+        count_stmt = count_stmt.outerjoin(Project.builder)
 
     if filters:
         items_stmt = items_stmt.where(*filters)
@@ -170,12 +215,14 @@ def get_projects(
         items_stmt = items_stmt.order_by(Project.price.asc().nulls_last(), Project.id.desc())
     elif sort_by == "price_desc":
         items_stmt = items_stmt.order_by(Project.price.desc().nulls_last(), Project.id.desc())
+    elif sort_by == "name_asc":
+        items_stmt = items_stmt.order_by(Project.name.asc(), Project.id.desc())
     else:
         items_stmt = items_stmt.order_by(Project.created_at.desc(), Project.id.desc())
 
     items_stmt = items_stmt.offset(skip).limit(limit)
 
-    items = list(db.scalars(items_stmt).unique().all())
+    items = [_sort_project_images(item) for item in db.scalars(items_stmt).unique().all()]
     total = db.scalar(count_stmt) or 0
 
     return {
@@ -226,6 +273,11 @@ def update_project(
         _ensure_category_exists(db, update_data["category_id"])
         project.category_id = update_data["category_id"]
 
+    if "builder_id" in update_data:
+        if update_data["builder_id"] is not None:
+            _ensure_builder_exists(db, update_data["builder_id"])
+        project.builder_id = update_data["builder_id"]
+
     if "name" in update_data and update_data["name"] is not None:
         new_name = update_data["name"]
         if new_name != project.name:
@@ -234,7 +286,18 @@ def update_project(
             project.name = new_name
             project.slug = new_slug
 
-    for field in ("short_description", "description", "location", "price", "status", "is_featured"):
+    for field in (
+        "short_description",
+        "description",
+        "location",
+        "city",
+        "price",
+        "price_label",
+        "rera_id",
+        "possession",
+        "status",
+        "is_featured",
+    ):
         if field in update_data:
             setattr(project, field, update_data[field])
 

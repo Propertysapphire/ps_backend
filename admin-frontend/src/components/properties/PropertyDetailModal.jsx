@@ -136,15 +136,20 @@ export function PropertyDetailModal({ projectId, onClose, onEdit }) {
                     <span className="ps-badge bg-surface text-text-secondary border border-border">
                       {project.category?.name || 'Uncategorized'}
                     </span>
+                    {project.builder?.name && (
+                      <span className="ps-badge bg-surface text-text-primary border border-border">
+                        {project.builder.name}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-text-secondary">
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={13} />
-                      {project.location || 'No location specified'}
+                      {project.location || project.city || 'No location specified'}
                     </span>
                     <span className="font-mono font-semibold text-text-primary">
-                      {formatPrice(project.price)}
+                      {project.price_label || formatPrice(project.price)}
                     </span>
                   </div>
 
@@ -152,6 +157,10 @@ export function PropertyDetailModal({ projectId, onClose, onEdit }) {
                     <span>Created: {formatDate(project.created_at)}</span>
                     <span>Updated: {formatDate(project.updated_at)}</span>
                     <span>Gallery Images: {project.images?.length ?? 0}</span>
+                    {project.rera_id && <span>RERA: {project.rera_id}</span>}
+                    {project.possession && (
+                      <span>Possession: {project.possession}</span>
+                    )}
                   </div>
                 </div>
               </div>

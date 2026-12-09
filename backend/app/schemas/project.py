@@ -6,6 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.builder import BuilderSummary
 from app.schemas.category import CategoryOut
 
 ALLOWED_PROJECT_STATUSES = {
@@ -70,11 +71,16 @@ class ProjectImageOut(BaseModel):
 
 class ProjectCreate(BaseModel):
     category_id: int = Field(..., gt=0)
+    builder_id: int | None = Field(default=None, gt=0)
     name: str = Field(..., min_length=1, max_length=255)
     short_description: str | None = None
     description: str | None = None
     location: str | None = Field(default=None, max_length=255)
+    city: str | None = Field(default=None, max_length=100)
     price: Decimal | None = Field(default=None, gt=0)
+    price_label: str | None = Field(default=None, max_length=100)
+    rera_id: str | None = Field(default=None, max_length=100)
+    possession: str | None = Field(default=None, max_length=100)
     status: str = Field(default="Available", max_length=30)
     is_featured: bool = False
     project_details: list[ProjectDetailItem] = Field(default_factory=list)
@@ -97,11 +103,16 @@ class ProjectCreate(BaseModel):
 
 class ProjectUpdate(BaseModel):
     category_id: int | None = Field(default=None, gt=0)
+    builder_id: int | None = Field(default=None, gt=0)
     name: str | None = Field(default=None, min_length=1, max_length=255)
     short_description: str | None = None
     description: str | None = None
     location: str | None = Field(default=None, max_length=255)
+    city: str | None = Field(default=None, max_length=100)
     price: Decimal | None = Field(default=None, gt=0)
+    price_label: str | None = Field(default=None, max_length=100)
+    rera_id: str | None = Field(default=None, max_length=100)
+    possession: str | None = Field(default=None, max_length=100)
     status: str | None = Field(default=None, max_length=30)
     is_featured: bool | None = None
     project_details: list[ProjectDetailItem] | None = None
@@ -131,18 +142,27 @@ class ProjectListItem(BaseModel):
 
     id: int
     category_id: int
+    builder_id: int | None = None
     name: str
     slug: str
     main_image: str | None = None
     main_image_public_id: str | None = None
     short_description: str | None = None
+    description: str | None = None
     location: str | None = None
+    city: str | None = None
     price: Decimal | None = None
+    price_label: str | None = None
+    rera_id: str | None = None
+    possession: str | None = None
     status: str
     is_featured: bool
     created_at: datetime
     updated_at: datetime
     category: CategoryOut
+    builder: BuilderSummary | None = None
+    images: list[ProjectImageOut] = Field(default_factory=list)
+    details: list[ProjectDetailOut] = Field(default_factory=list)
 
 
 class ProjectListResponse(BaseModel):
@@ -157,6 +177,7 @@ class ProjectOut(BaseModel):
 
     id: int
     category_id: int
+    builder_id: int | None = None
     name: str
     slug: str
     main_image: str | None = None
@@ -164,12 +185,17 @@ class ProjectOut(BaseModel):
     short_description: str | None = None
     description: str | None = None
     location: str | None = None
+    city: str | None = None
     price: Decimal | None = None
+    price_label: str | None = None
+    rera_id: str | None = None
+    possession: str | None = None
     status: str
     is_featured: bool
     created_at: datetime
     updated_at: datetime
     category: CategoryOut
+    builder: BuilderSummary | None = None
     images: list[ProjectImageOut] = Field(default_factory=list)
     details: list[ProjectDetailOut] = Field(default_factory=list)
 

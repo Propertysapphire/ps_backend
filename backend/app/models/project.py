@@ -17,6 +17,12 @@ class Project(Base):
         nullable=False
     )
 
+    builder_id: Mapped[int | None] = mapped_column(
+        ForeignKey("builders.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     slug: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
 
@@ -25,7 +31,11 @@ class Project(Base):
     short_description: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     location: Mapped[str | None] = mapped_column(String(255))
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     price: Mapped[float | None] = mapped_column(Numeric(15, 2))
+    price_label: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    rera_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    possession: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     status: Mapped[str] = mapped_column(
         String(30), default="Available"
@@ -44,6 +54,7 @@ class Project(Base):
     )
 
     category = relationship("Category", back_populates="projects")
+    builder = relationship("Builder", back_populates="projects")
 
     images = relationship(
         "ProjectImage",

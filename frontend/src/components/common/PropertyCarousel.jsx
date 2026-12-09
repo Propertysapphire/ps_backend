@@ -1,0 +1,110 @@
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+
+export const PropertyCarousel = ({ images = [], projectName = 'Property' }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  if (!images || images.length === 0) {
+    return (
+      <div className="relative w-full h-64 bg-slate-800 rounded-t-2xl flex items-center justify-center text-slate-500">
+        <ImageIcon className="w-8 h-8 opacity-40" />
+      </div>
+    );
+  }
+
+  const handlePrev = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const handleDotClick = (e, index) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentIndex(index);
+  };
+
+  return (
+    <div className="relative w-full h-64 overflow-hidden rounded-t-2xl bg-slate-800 group select-none">
+      {/* Images */}
+      {images.map((imgUrl, idx) => (
+        <img
+          key={idx}
+          src={imgUrl}
+          alt={`${projectName} - Photo ${idx + 1}`}
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            // High-resolution architectural fallback if remote unpkg/CDN image fails to resolve
+            e.currentTarget.onerror = null;
+            e.currentTarget.src =
+              'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
+          }}
+          className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${
+            idx === currentIndex
+              ? 'opacity-100 scale-100 z-0'
+              : 'opacity-0 scale-95 pointer-events-none'
+          }`}
+        />
+      ))}
+
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+
+      {/* Navigation Arrows (visible on hover) */}
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous Image"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-slate-900/60 backdrop-blur-sm text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#C6A15B] hover:text-[#102B50] transition-all cursor-pointer shadow-md"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next Image"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-slate-900/60 backdrop-blur-sm text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#C6A15B] hover:text-[#102B50] transition-all cursor-pointer shadow-md"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </>
+      )}
+
+      {/* Active Dots Indicator */}
+      {images.length > 1 && (
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-sm">
+          {images.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={(e) => handleDotClick(e, idx)}
+              aria-label={`Jump to photo ${idx + 1}`}
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                idx === currentIndex ? 'w-5 bg-[#C6A15B]' : 'w-1.5 bg-white/60 hover:bg-white'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Photo Counter Badge */}
+      <div className="absolute top-3 right-3 z-10 px-2.5 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[11px] font-semibold text-white flex items-center gap-1">
+        <ImageIcon className="w-3 h-3 text-[#C6A15B]" />
+        <span>
+          {currentIndex + 1}/{images.length}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export default PropertyCarousel;

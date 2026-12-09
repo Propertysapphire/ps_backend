@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sapphire-dark: #0A1D36;
+  --color-sapphire-deep: #102B50;
+  --color-sapphire-royal: #174A85;
+  --color-sapphire-blue: #1A5FC2;
+  --color-sapphire-light: #2B72CA;
+  --color-sapphire-ice: #EBF3FC;
+
+  --color-gold: #C6A15B;
+  --color-gold-light: #E5C378;
+  --color-gold-pale: #FDF8ED;
+  --color-gold-dark: #9D7B38;
+
+  --color-charcoal: #202A35;
+  --color-charcoal-light: #334155;
+  --color-light-grey: #F5F7FA;
+  --color-border-grey: #E2E8F0;
+
+  --font-serif-brand: 'Marcellus', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-marcellus: 'Marcellus', serif;
+  --font-playfair: 'Playfair Display', Georgia, serif;
+  --font-outfit: 'Outfit', sans-serif;
+  --font-jakarta: 'Plus Jakarta Sans', sans-serif;
+}
+
+:root {
+  --sapphire-dark: #0A1D36;
+  --sapphire-deep: #102B50;
+  --sapphire-royal: #174A85;
+  --gold: #C6A15B;
+  --gold-light: #E5C378;
+  --gold-pale: #FDF8ED;
+  --gold-dark: #9D7B38;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #202A35;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Gold Gradient Text */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #FFE4A0 0%, #C6A15B 60%, #9D7B38 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Sapphire Background Gradient */
+.bg-sapphire-gradient {
+  background: linear-gradient(135deg, #102B50 0%, #174A85 100%);
+}
+
+/* Luxury Pulsing Button Animation */
+.enquiry-pulse-btn {
+  position: relative;
+  background: linear-gradient(135deg, #C6A15B 0%, #D8B775 50%, #B89248 100%);
+  color: #102B50;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(198, 161, 91, 0.35);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: elegant-pulse 2.8s infinite;
+}
+
+.enquiry-pulse-btn::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-radius: inherit;
+  border: 1.5px solid rgba(198, 161, 91, 0.7);
+  opacity: 0;
+  animation: pulse-ring 2.8s infinite;
+  pointer-events: none;
+}
+
+@keyframes elegant-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(198, 161, 91, 0.45), 0 4px 15px rgba(16, 43, 80, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(198, 161, 91, 0), 0 6px 20px rgba(198, 161, 91, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(198, 161, 91, 0), 0 4px 15px rgba(16, 43, 80, 0.2);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.enquiry-pulse-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(198, 161, 91, 0.55);
+  filter: brightness(1.05);
+}
+
+/* Marquee Continuous Loop */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 45s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C6A15B;
+}

@@ -7,10 +7,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.core.database import engine
+from app.routers.builder import router as builder_router
 from app.routers.category import router as category_router
+from app.routers.dashboard import router as dashboard_router
 from app.routers.enquiry import router as enquiry_router
 from app.routers.project import router as project_router
 from app.routers.project_image import router as project_image_router
+from app.routers.testimonial import router as testimonial_router
 from app.routers.upload import router as upload_router
 
 load_dotenv()
@@ -21,10 +24,10 @@ logger = logging.getLogger(__name__)
 def _parse_allowed_origins() -> list[str]:
     raw_origins = os.getenv(
         "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://localhost:3000",
+        "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174,http://localhost:3000",
     )
     origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
-    return origins or ["http://localhost:5173"]
+    return origins or ["http://localhost:5173", "http://localhost:5174"]
 
 
 app = FastAPI(title="Real Estate API")
@@ -44,21 +47,29 @@ async def add_cache_control_headers(request: Request, call_next):
     response = await call_next(request)
     if request.method == "GET" and response.status_code == 200:
         path = request.url.path
-        if path.startswith("/api/categories") or path.startswith("/api/projects"):
+        if (
+            path.startswith("/api/categories")
+            or path.startswith("/api/projects")
+            or path.startswith("/api/builders")
+            or path.startswith("/api/testimonials")
+        ):
             response.headers.setdefault(
                 "Cache-Control",
                 "public, max-age=60, stale-while-revalidate=30",
             )
-        elif path.startswith("/api/enquiries"):
+        elif path.startswith("/api/enquiries") or path.startswith("/api/dashboard"):
             response.headers.setdefault("Cache-Control", "no-store")
     return response
 
 
 app.include_router(upload_router)
 app.include_router(category_router)
+app.include_router(builder_router)
 app.include_router(project_router)
 app.include_router(project_image_router)
 app.include_router(enquiry_router)
+app.include_router(testimonial_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/")

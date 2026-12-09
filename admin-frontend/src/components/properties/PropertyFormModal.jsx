@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Plus, Star, Trash2, X } from 'lucide-react'
+import { AlertCircle, Image as ImageIcon, Plus, Star, Trash2, X } from 'lucide-react'
 import { getProjectById } from '../../../services/api.js'
 import { PROJECT_STATUSES } from '../../utils/propertyConstants.js'
 import { PropertyImagesManager } from './PropertyImagesManager.jsx'
@@ -15,7 +15,9 @@ function createDetailRow(detailName = '', detailValue = '', keyId = 1) {
 export function PropertyFormModal({
   mode = 'create',
   projectId = null,
+  initialTab = 'details',
   categories = [],
+  builders = [],
   onClose,
   onSubmit,
 }) {
@@ -27,15 +29,20 @@ export function PropertyFormModal({
 
   const [name, setName] = useState('')
   const [categoryId, setCategoryId] = useState('')
+  const [builderId, setBuilderId] = useState('')
   const [shortDescription, setShortDescription] = useState('')
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState('')
+  const [city, setCity] = useState('')
   const [price, setPrice] = useState('')
+  const [priceLabel, setPriceLabel] = useState('')
+  const [reraId, setReraId] = useState('')
+  const [possession, setPossession] = useState('')
   const [status, setStatus] = useState('Available')
   const [isFeatured, setIsFeatured] = useState(false)
   const [details, setDetails] = useState([])
 
-  const [activeTab, setActiveTab] = useState('details') // 'details' | 'images'
+  const [activeTab, setActiveTab] = useState(initialTab) // 'details' | 'images'
   const [mainImageUrl, setMainImageUrl] = useState(null)
   const [galleryImages, setGalleryImages] = useState([])
   const [queuedMainFile, setQueuedMainFile] = useState(null)
@@ -58,14 +65,19 @@ export function PropertyFormModal({
 
         setName(data.name || '')
         setCategoryId(data.category_id ? String(data.category_id) : '')
+        setBuilderId(data.builder_id ? String(data.builder_id) : '')
         setShortDescription(data.short_description || '')
         setDescription(data.description || '')
         setLocation(data.location || '')
+        setCity(data.city || '')
         setPrice(
           data.price !== null && data.price !== undefined
             ? String(data.price)
             : '',
         )
+        setPriceLabel(data.price_label || '')
+        setReraId(data.rera_id || '')
+        setPossession(data.possession || '')
         setStatus(data.status || 'Available')
         setIsFeatured(Boolean(data.is_featured))
         setMainImageUrl(data.main_image || null)
@@ -199,11 +211,16 @@ export function PropertyFormModal({
 
     const payload = {
       category_id: Number(categoryId),
+      builder_id: builderId ? Number(builderId) : null,
       name: name.trim(),
       short_description: shortDescription.trim() || null,
       description: description.trim() || null,
       location: location.trim() || null,
+      city: city.trim() || null,
       price: price.trim() !== '' ? Number(price) : null,
+      price_label: priceLabel.trim() || null,
+      rera_id: reraId.trim() || null,
+      possession: possession.trim() || null,
       status,
       is_featured: isFeatured,
       project_details: cleanedDetails,
@@ -421,6 +438,27 @@ export function PropertyFormModal({
               </div>
 
               <div>
+                <label htmlFor="prop-builder" className="ps-label">
+                  Builder / Developer
+                </label>
+                <select
+                  id="prop-builder"
+                  value={builderId}
+                  onChange={(e) => setBuilderId(e.target.value)}
+                  disabled={isSubmitting}
+                  className="ps-input"
+                >
+                  <option value="">No builder assigned</option>
+                  {builders.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                      {b.status === false ? ' (Inactive)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
                 <label htmlFor="prop-short-desc" className="ps-label">
                   Short Description
                 </label>
@@ -528,6 +566,72 @@ export function PropertyFormModal({
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label htmlFor="prop-city" className="ps-label">
+                    City
+                  </label>
+                  <input
+                    id="prop-city"
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="e.g. Bengaluru"
+                    maxLength={100}
+                    disabled={isSubmitting}
+                    className="ps-input"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="prop-price-label" className="ps-label">
+                    Display Price Label
+                  </label>
+                  <input
+                    id="prop-price-label"
+                    type="text"
+                    value={priceLabel}
+                    onChange={(e) => setPriceLabel(e.target.value)}
+                    placeholder="e.g. ₹1.15 Cr onwards"
+                    maxLength={100}
+                    disabled={isSubmitting}
+                    className="ps-input"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="prop-rera" className="ps-label">
+                    RERA ID
+                  </label>
+                  <input
+                    id="prop-rera"
+                    type="text"
+                    value={reraId}
+                    onChange={(e) => setReraId(e.target.value)}
+                    placeholder="e.g. PRM/KA/RERA/..."
+                    maxLength={100}
+                    disabled={isSubmitting}
+                    className="ps-input font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="prop-possession" className="ps-label">
+                    Possession
+                  </label>
+                  <input
+                    id="prop-possession"
+                    type="text"
+                    value={possession}
+                    onChange={(e) => setPossession(e.target.value)}
+                    placeholder="e.g. December 2027"
+                    maxLength={100}
+                    disabled={isSubmitting}
+                    className="ps-input"
+                  />
                 </div>
               </div>
 
@@ -659,29 +763,54 @@ export function PropertyFormModal({
 
         {/* Sticky Footer */}
         {!loadingInitial && !loadError && (
-          <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-border bg-surface shrink-0">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="ps-btn ps-btn-secondary"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="property-form"
-              disabled={isSubmitting}
-              className="ps-btn ps-btn-primary"
-            >
-              {isSubmitting
-                ? isEdit
-                  ? 'Saving...'
-                  : 'Creating...'
-                : isEdit
-                  ? 'Save Changes'
-                  : 'Create Property'}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-5 py-3.5 border-t border-border bg-surface shrink-0">
+            <div>
+              {activeTab === 'details' ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('images')}
+                  disabled={isSubmitting}
+                  className="ps-btn ps-btn-secondary"
+                >
+                  <ImageIcon size={15} />
+                  Add / Manage Images
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('details')}
+                  disabled={isSubmitting}
+                  className="ps-btn ps-btn-secondary"
+                >
+                  Back to Details
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="ps-btn ps-btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="property-form"
+                disabled={isSubmitting}
+                className="ps-btn ps-btn-primary"
+              >
+                {isSubmitting
+                  ? isEdit
+                    ? 'Saving...'
+                    : 'Creating...'
+                  : isEdit
+                    ? 'Save Changes'
+                    : 'Create Property'}
+              </button>
+            </div>
           </div>
         )}
       </div>
