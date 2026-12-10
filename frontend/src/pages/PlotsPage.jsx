@@ -6,6 +6,7 @@ import PropertyFilters from '../components/common/PropertyFilters';
 import PlotCard from '../components/cards/PlotCard';
 import { useModalContext } from '../context/ModalContext';
 import { useCategoryProperties } from '../hooks/useCategoryProperties';
+import { getProjectCityNames } from '../utils/locationUtils';
 
 export const PlotsPage = () => {
   const [searchParams] = useSearchParams();
@@ -22,10 +23,7 @@ export const PlotsPage = () => {
   const [sortBy, setSortBy] = useState('default');
 
   const cities = useMemo(() => {
-    const set = new Set(
-      ALL_PLOTS.map((p) => p.city || (p.location ? p.location.split(',').pop().trim() : '')).filter(Boolean),
-    );
-    return ['All', ...Array.from(set)];
+    return ['All', ...getProjectCityNames(ALL_PLOTS)];
   }, [ALL_PLOTS]);
 
   const filteredPlots = useMemo(() => {

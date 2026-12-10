@@ -4,6 +4,7 @@ import { Search, ChevronDown } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { fetchCategories, fetchProjects } from '../../services/api';
 import { matchCategoryBucket } from '../../services/propertyMapper';
+import { getProjectCityNames } from '../../utils/locationUtils';
 
 export const PropertySearch = ({ className = '' }) => {
   const navigate = useNavigate();
@@ -27,14 +28,7 @@ export const PropertySearch = ({ className = '' }) => {
         setPropertyType(catRes.value.items[0].name);
       }
       if (projRes.status === 'fulfilled' && projRes.value?.items?.length) {
-        const uniqueCities = Array.from(
-          new Set(
-            projRes.value.items
-              .map((p) => p.city || (p.location ? p.location.split(',').pop().trim() : ''))
-              .filter(Boolean),
-          ),
-        );
-        setCities(uniqueCities);
+        setCities(getProjectCityNames(projRes.value.items));
       }
     });
     return () => controller.abort();

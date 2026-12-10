@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, Image as ImageIcon, Plus, Star, Trash2, X } from 'lucide-react'
 import { getProjectById } from '../../../services/api.js'
-import { PROJECT_STATUSES } from '../../utils/propertyConstants.js'
+import {
+  normalizePropertyCity,
+  PROJECT_STATUSES,
+  PROPERTY_CITIES,
+} from '../../utils/propertyConstants.js'
 import { PropertyImagesManager } from './PropertyImagesManager.jsx'
 
 function createDetailRow(detailName = '', detailValue = '', keyId = 1) {
@@ -69,7 +73,7 @@ export function PropertyFormModal({
         setShortDescription(data.short_description || '')
         setDescription(data.description || '')
         setLocation(data.location || '')
-        setCity(data.city || '')
+        setCity(normalizePropertyCity(data.city))
         setPrice(
           data.price !== null && data.price !== undefined
             ? String(data.price)
@@ -574,16 +578,25 @@ export function PropertyFormModal({
                   <label htmlFor="prop-city" className="ps-label">
                     City
                   </label>
-                  <input
+                  <select
                     id="prop-city"
-                    type="text"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Bengaluru"
-                    maxLength={100}
+                    onChange={(e) =>
+                      setCity(normalizePropertyCity(e.target.value))
+                    }
                     disabled={isSubmitting}
                     className="ps-input"
-                  />
+                  >
+                    <option value="">Select a city</option>
+                    {PROPERTY_CITIES.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                    {city && !PROPERTY_CITIES.includes(city) && (
+                      <option value={city}>{city} (existing)</option>
+                    )}
+                  </select>
                 </div>
 
                 <div>

@@ -6,6 +6,7 @@ import PropertyFilters from '../components/common/PropertyFilters';
 import PropertyCard from '../components/cards/PropertyCard';
 import { fetchCategories, fetchProjects } from '../services/api';
 import { mapProjectToFrontend } from '../services/propertyMapper';
+import { getProjectCityNames } from '../utils/locationUtils';
 
 export const CategoryPage = () => {
   const { slug } = useParams();
@@ -68,12 +69,7 @@ export const CategoryPage = () => {
   }, [slug, refreshTick]);
 
   const cities = useMemo(() => {
-    const set = new Set(
-      properties
-        .map((p) => p.city || (p.location ? p.location.split(',').pop().trim() : ''))
-        .filter(Boolean),
-    );
-    return ['All', ...Array.from(set)];
+    return ['All', ...getProjectCityNames(properties)];
   }, [properties]);
 
   const filtered = useMemo(() => {

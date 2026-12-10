@@ -9,6 +9,9 @@ export const CommercialCard = ({ commercial, className = '' }) => {
 
   if (!commercial) return null;
 
+  const hasAvailableArea = Boolean(commercial.availableArea?.trim());
+  const hasParking = Boolean(commercial.parking?.trim());
+
   return (
     <div
       className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group ${className}`}
@@ -37,17 +40,22 @@ export const CommercialCard = ({ commercial, className = '' }) => {
             <span>{commercial.location}</span>
           </p>
 
-          {/* Space Specs */}
-          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs mb-3 space-y-1">
-            <div className="flex justify-between">
-              <span className="text-slate-400 font-medium">Available Floor Area:</span>
-              <span className="font-bold text-[#102B50]">{commercial.availableArea}</span>
+          {(hasAvailableArea || hasParking) && (
+            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs mb-3 space-y-1">
+              {hasAvailableArea && (
+                <div className="flex justify-between">
+                  <span className="text-slate-400 font-medium">Available Floor Area:</span>
+                  <span className="font-bold text-[#102B50]">{commercial.availableArea}</span>
+                </div>
+              )}
+              {hasParking && (
+                <div className="flex justify-between">
+                  <span className="text-slate-400 font-medium">Parking Availability:</span>
+                  <span className="font-bold text-slate-700">{commercial.parking}</span>
+                </div>
+              )}
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400 font-medium">Parking Availability:</span>
-              <span className="font-bold text-slate-700">{commercial.parking}</span>
-            </div>
-          </div>
+          )}
 
           <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed mb-4">
             {commercial.description}

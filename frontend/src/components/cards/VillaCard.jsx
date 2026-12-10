@@ -10,6 +10,9 @@ export const VillaCard = ({ villa, className = '' }) => {
 
   if (!villa) return null;
 
+  const hasPlotArea = Boolean(villa.plotArea?.trim());
+  const hasBuiltUpArea = Boolean(villa.builtUpArea?.trim());
+
   return (
     <div
       className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group ${className}`}
@@ -36,21 +39,28 @@ export const VillaCard = ({ villa, className = '' }) => {
             <span>{villa.location}</span>
           </p>
 
-          {/* Plot & Built-up Specs Grid */}
-          <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs mb-3">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Plot Area
-              </span>
-              <span className="font-bold text-[#102B50]">{villa.plotArea}</span>
+          {(hasPlotArea || hasBuiltUpArea) && (
+            <div
+              className={`grid ${hasPlotArea && hasBuiltUpArea ? 'grid-cols-2' : 'grid-cols-1'} gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs mb-3`}
+            >
+              {hasPlotArea && (
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    Plot Area
+                  </span>
+                  <span className="font-bold text-[#102B50]">{villa.plotArea}</span>
+                </div>
+              )}
+              {hasBuiltUpArea && (
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    Built-Up Area
+                  </span>
+                  <span className="font-bold text-[#102B50]">{villa.builtUpArea}</span>
+                </div>
+              )}
             </div>
-            <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Built-Up Area
-              </span>
-              <span className="font-bold text-[#102B50]">{villa.builtUpArea}</span>
-            </div>
-          </div>
+          )}
 
           {/* Configurations */}
           <div className="flex flex-wrap gap-1.5 mb-3">

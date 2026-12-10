@@ -6,6 +6,7 @@ import PropertyFilters from '../components/common/PropertyFilters';
 import CommercialCard from '../components/cards/CommercialCard';
 import { useModalContext } from '../context/ModalContext';
 import { useCategoryProperties } from '../hooks/useCategoryProperties';
+import { getProjectCityNames } from '../utils/locationUtils';
 
 export const CommercialPage = () => {
   const [searchParams] = useSearchParams();
@@ -22,10 +23,7 @@ export const CommercialPage = () => {
   const [sortBy, setSortBy] = useState('default');
 
   const cities = useMemo(() => {
-    const set = new Set(
-      ALL_COMMERCIAL.map((c) => c.city || (c.location ? c.location.split(',').pop().trim() : '')).filter(Boolean),
-    );
-    return ['All', ...Array.from(set)];
+    return ['All', ...getProjectCityNames(ALL_COMMERCIAL)];
   }, [ALL_COMMERCIAL]);
 
   const filteredCommercial = useMemo(() => {

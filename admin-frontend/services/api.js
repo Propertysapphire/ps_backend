@@ -42,6 +42,7 @@ async function request(
 
   const response = await fetch(url.toString(), {
     method,
+    cache: "no-store",
     headers,
     body:
       body === undefined

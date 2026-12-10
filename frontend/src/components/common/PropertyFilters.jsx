@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, ArrowUpDown, X } from 'lucide-react';
+import { getUniqueCityNames } from '../../utils/locationUtils';
 
 export const PropertyFilters = ({
   searchQuery,
@@ -13,6 +14,13 @@ export const PropertyFilters = ({
   onResetFilters,
   cities = ['All', 'Bengaluru', 'Mumbai', 'Delhi NCR', 'Pune', 'Hyderabad'],
 }) => {
+  const uniqueCities = getUniqueCityNames(cities);
+  const selectedLocation =
+    locationFilter === 'all'
+      ? 'all'
+      : uniqueCities.find(
+          (city) => city.toLowerCase() === locationFilter.trim().toLowerCase(),
+        ) || locationFilter;
   const isFiltered =
     Boolean(searchQuery) ||
     locationFilter !== 'all' ||
@@ -49,18 +57,16 @@ export const PropertyFilters = ({
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-slate-400 font-semibold hidden sm:inline">Location:</span>
             <select
-              value={locationFilter}
+              value={selectedLocation}
               onChange={(e) => onLocationChange(e.target.value)}
               className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-[#C6A15B] cursor-pointer"
             >
               <option value="all">All Locations</option>
-              {cities
-                .filter((c) => c !== 'All')
-                .map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
+              {uniqueCities.map((city) => (
+                <option key={city.toLowerCase()} value={city}>
+                  {city}
+                </option>
+              ))}
             </select>
           </div>
 

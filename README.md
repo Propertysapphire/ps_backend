@@ -188,7 +188,7 @@ frontend/
 
 - `fetchProjects` retrieves paginated projects from `GET /api/projects` with optional `category_id`, `builder_id`, `location`, `city`, `status`, `is_featured`, `search`, and `sort_by`.
 - `propertyMapper.js` (`mapProjectToFrontend`) normalizes backend payloads:
-  - Formats numeric INR prices into `₹X.XX Cr` / `₹X.XX L` (or `Price on Request` when unset), prioritizing `price_label` if provided.
+  - Formats numeric INR prices into `₹X.XX Cr` / `₹X.XX L` (or `Price on Request` when unset). Descriptive `price_label` values are preserved; numeric-only labels are interpreted as crores.
   - Deduplicates `main_image` and `images[]` into a unified `images` array.
   - Extracts known keys (`amenities`, `configurations`, `area`, `plot area`, `built-up area`, `parking`, `approvals`, etc.) from `details[]` and surfaces remaining rows as `customDetails`.
 

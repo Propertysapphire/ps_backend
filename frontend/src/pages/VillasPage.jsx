@@ -6,6 +6,7 @@ import PropertyFilters from '../components/common/PropertyFilters';
 import VillaCard from '../components/cards/VillaCard';
 import { useModalContext } from '../context/ModalContext';
 import { useCategoryProperties } from '../hooks/useCategoryProperties';
+import { getProjectCityNames } from '../utils/locationUtils';
 
 export const VillasPage = () => {
   const [searchParams] = useSearchParams();
@@ -22,10 +23,7 @@ export const VillasPage = () => {
   const [sortBy, setSortBy] = useState('default');
 
   const cities = useMemo(() => {
-    const set = new Set(
-      ALL_VILLAS.map((v) => v.city || (v.location ? v.location.split(',').pop().trim() : '')).filter(Boolean),
-    );
-    return ['All', ...Array.from(set)];
+    return ['All', ...getProjectCityNames(ALL_VILLAS)];
   }, [ALL_VILLAS]);
 
   const filteredVillas = useMemo(() => {

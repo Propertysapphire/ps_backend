@@ -1,3 +1,5 @@
+import { normalizeCityName } from '../utils/locationUtils.js'
+
 /**
  * Maps backend ProjectListItem / ProjectOut payloads into the shape expected
  * by the customer-facing cards and PropertyDetailPage.
@@ -8,15 +10,15 @@ export function formatINRPrice(value) {
     return 'Price on Request';
   }
   const num = Number(value);
-  if (Number.isNaN(num) || num <= 0) {
+  if (!Number.isFinite(num) || num <= 0) {
     return 'Price on Request';
   }
   if (num >= 10000000) {
-    const cr = num / 10000000;
+    const cr = Math.round(num / 100000) / 100;
     return `₹${Number.isInteger(cr) ? cr : cr.toFixed(2)} Cr`;
   }
   if (num >= 100000) {
-    const lakh = num / 100000;
+    const lakh = Math.round(num / 1000) / 100;
     return `₹${Number.isInteger(lakh) ? lakh : lakh.toFixed(2)} L`;
   }
   return new Intl.NumberFormat('en-IN', {
@@ -52,6 +54,17 @@ function deriveStatusType(status) {
   return 'ongoing';
 }
 
+function formatProjectPrice(priceLabel, rawPrice) {
+  if (!priceLabel) return formatINRPrice(rawPrice);
+
+  const label = String(priceLabel).trim();
+  if (/^\d+(?:\.\d+)?$/.test(label)) {
+    return formatINRPrice(Number(label) * 10000000);
+  }
+
+  return priceLabel;
+}
+
 export function mapProjectToFrontend(project) {
   if (!project) return null;
 
@@ -60,7 +73,7 @@ export function mapProjectToFrontend(project) {
     project.price !== null && project.price !== undefined
       ? Number(project.price)
       : 0;
-  const formattedPrice = project.price_label || formatINRPrice(rawPrice);
+  const formattedPrice = formatProjectPrice(project.price_label, rawPrice);
 
   const imageUrls = [];
   if (project.main_image) {
@@ -118,7 +131,7 @@ export function mapProjectToFrontend(project) {
         }
       : null,
     location: project.location || project.city || 'India',
-    city: project.city || '',
+    city: normalizeCityName(project.city),
     category: project.category?.name || 'Properties',
     categoryId: project.category_id,
     categorySlug: project.category?.slug || '',

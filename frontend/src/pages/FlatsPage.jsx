@@ -6,6 +6,7 @@ import PropertyFilters from '../components/common/PropertyFilters';
 import FlatCard from '../components/cards/FlatCard';
 import { useModalContext } from '../context/ModalContext';
 import { useCategoryProperties } from '../hooks/useCategoryProperties';
+import { getProjectCityNames } from '../utils/locationUtils';
 
 export const FlatsPage = () => {
   const [searchParams] = useSearchParams();
@@ -21,12 +22,8 @@ export const FlatsPage = () => {
   );
   const [sortBy, setSortBy] = useState('default');
 
-  // Unique cities from dataset
   const cities = useMemo(() => {
-    const set = new Set(
-      ALL_FLATS.map((f) => f.city || (f.location ? f.location.split(',').pop().trim() : '')).filter(Boolean),
-    );
-    return ['All', ...Array.from(set)];
+    return ['All', ...getProjectCityNames(ALL_FLATS)];
   }, [ALL_FLATS]);
 
   // Filtering & Sorting Logic

@@ -14,6 +14,12 @@ import LuxuryDivider from '../components/common/LuxuryDivider';
 import { useLeadContext } from '../context/LeadContext';
 import { useToast } from '../context/ToastContext';
 import { fetchCategories, fetchProjects } from '../services/api';
+import { ResponsiveDropdown } from '../components/common/ResponsiveDropdown';
+import { getProjectCityNames, normalizeCityName } from '../utils/locationUtils';
+import {
+  filterProjectsByCategory,
+  filterProjectsByLocation,
+} from '../utils/propertySelectionUtils';
 
 export const ContactPage = () => {
   const { addLead } = useLeadContext();
@@ -34,6 +40,9 @@ export const ContactPage = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedLead, setSubmittedLead] = useState(null);
+  const categoryProjects = filterProjectsByCategory(projects, category);
+  const availableLocations = getProjectCityNames(categoryProjects);
+  const matchingProjects = filterProjectsByLocation(categoryProjects, location);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -313,7 +322,18 @@ export const ContactPage = () => {
                       <select
                         value={category}
                         onChange={(e) => {
-                          setCategory(e.target.value);
+                          const nextCategory = e.target.value;
+                          setCategory(nextCategory);
+                          setPropertyName('');
+                          const nextLocations = getProjectCityNames(
+                            filterProjectsByCategory(projects, nextCategory),
+                          );
+                          if (
+                            location &&
+                            !nextLocations.includes(normalizeCityName(location))
+                          ) {
+                            setLocation('');
+                          }
                           if (errors.category) setErrors((p) => ({ ...p, category: null }));
                         }}
                         disabled={isSubmitting || loadingOptions}
@@ -338,22 +358,40 @@ export const ContactPage = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      <label
+                        id="contact-location-label"
+                        htmlFor="contact-location"
+                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
+                      >
                         Preferred Location <span className="text-red-500">*</span>
                       </label>
-                      <input
-                        type="text"
+                      <ResponsiveDropdown
+                        id="contact-location"
+                        labelId="contact-location-label"
                         value={location}
-                        onChange={(e) => {
-                          setLocation(e.target.value);
+                        options={availableLocations.map((city) => ({
+                          id: city,
+                          value: city,
+                          label: city,
+                        }))}
+                        placeholder={
+                          loadingOptions
+                            ? 'Loading locations...'
+                            : availableLocations.length
+                              ? 'Select a location...'
+                              : 'No locations available...'
+                        }
+                        disabled={
+                          isSubmitting ||
+                          loadingOptions ||
+                          availableLocations.length === 0
+                        }
+                        hasError={Boolean(errors.location)}
+                        onChange={(selectedLocation) => {
+                          setLocation(selectedLocation);
+                          setPropertyName('');
                           if (errors.location) setErrors((p) => ({ ...p, location: null }));
                         }}
-                        placeholder="e.g. Central Bengaluru, Mumbai"
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${
-                          errors.location
-                            ? 'border-red-500 bg-red-50/50'
-                            : 'border-slate-200 focus:border-[#C6A15B]'
-                        }`}
                       />
                       {errors.location && (
                         <p className="text-xs text-red-600 mt-1 font-medium">{errors.location}</p>
@@ -382,7 +420,7 @@ export const ContactPage = () => {
                       <option value="">
                         {loadingOptions ? 'Loading properties...' : 'Select a property...'}
                       </option>
-                      {projects.map((proj) => (
+                      {matchingProjects.map((proj) => (
                         <option key={proj.id} value={proj.name}>
                           {proj.name}
                         </option>
