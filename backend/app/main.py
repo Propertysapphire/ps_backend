@@ -22,12 +22,9 @@ logger = logging.getLogger(__name__)
 
 
 def _parse_allowed_origins() -> list[str]:
-    raw_origins = os.getenv(
-        "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174,http://localhost:3000",
-    )
+    raw_origins = os.getenv("ALLOWED_ORIGINS", "*")
     origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
-    return origins or ["http://localhost:5173", "http://localhost:5174"]
+    return origins or ["*"]
 
 
 app = FastAPI(title="Real Estate API")
