@@ -15,7 +15,12 @@ export const FlatCard = ({ flat, className = '' }) => {
       className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group ${className}`}
     >
       {/* Image Carousel */}
-      <PropertyCarousel images={flat.images} projectName={flat.name} />
+      <PropertyCarousel
+        images={flat.images}
+        projectName={flat.name}
+        projectId={flat.numericId}
+        imageCount={flat.imageCount}
+      />
 
       {/* Card Body */}
       <div className="p-6 flex-1 flex flex-col justify-between">

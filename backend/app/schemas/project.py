@@ -165,6 +165,7 @@ class ProjectListItem(BaseModel):
     created_at: datetime
     category: CategoryOut
     builder: BuilderListSummary | None = None
+    image_count: int = 0
     essential_specs: dict[str, str] = Field(default_factory=dict)
 
 

@@ -17,7 +17,12 @@ export const PlotCard = ({ plot, className = '' }) => {
     <div
       className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group ${className}`}
     >
-      <PropertyCarousel images={plot.images} projectName={plot.name} />
+      <PropertyCarousel
+        images={plot.images}
+        projectName={plot.name}
+        projectId={plot.numericId}
+        imageCount={plot.imageCount}
+      />
 
       <div className="p-6 flex-1 flex flex-col justify-between">
         <div>

@@ -162,6 +162,10 @@ export function mapProjectToFrontend(project) {
     amenities: amenitiesList,
     facilities: amenitiesList,
     images: imageUrls,
+    imageCount:
+      typeof project.image_count === 'number'
+        ? Math.max(project.image_count, imageUrls.length)
+        : imageUrls.length,
     description: project.description || project.short_description || '',
     shortDescription: project.short_description || '',
     details: project.details || [],

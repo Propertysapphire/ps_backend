@@ -9,7 +9,7 @@ from decimal import Decimal
 from typing import Any, Literal
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
@@ -286,8 +286,27 @@ def get_projects(
     items_stmt = items_stmt.offset(skip).limit(limit)
 
     items = list(db.scalars(items_stmt).unique().all())
+    image_counts: dict[int, int] = {}
+    if items:
+        project_ids = [item.id for item in items]
+        counts_stmt = (
+            select(Project.id, func.count(ProjectImage.id))
+            .outerjoin(
+                ProjectImage,
+                and_(
+                    ProjectImage.project_id == Project.id,
+                    or_(Project.main_image.is_(None), ProjectImage.image != Project.main_image),
+                ),
+            )
+            .where(Project.id.in_(project_ids))
+            .group_by(Project.id)
+        )
+        image_counts = dict(db.execute(counts_stmt).all())
+
     for item in items:
         item.essential_specs = _extract_essential_specs(item.details)
+        extra_gallery = image_counts.get(item.id, 0)
+        item.image_count = (1 if item.main_image else 0) + extra_gallery
 
     if skip == 0 and len(items) < limit:
         total = len(items)
