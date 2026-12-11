@@ -28,8 +28,15 @@ export function formatINRPrice(value) {
   }).format(num);
 }
 
-function buildDetailMap(details = []) {
+function buildDetailMap(details = [], essentialSpecs = null) {
   const map = {};
+  if (essentialSpecs && typeof essentialSpecs === 'object') {
+    for (const [key, val] of Object.entries(essentialSpecs)) {
+      if (key && val) {
+        map[key.trim().toLowerCase()] = String(val).trim();
+      }
+    }
+  }
   for (const item of details) {
     if (item?.detail_name && item?.detail_value) {
       map[item.detail_name.trim().toLowerCase()] = item.detail_value.trim();
@@ -68,7 +75,7 @@ function formatProjectPrice(priceLabel, rawPrice) {
 export function mapProjectToFrontend(project) {
   if (!project) return null;
 
-  const detailMap = buildDetailMap(project.details || []);
+  const detailMap = buildDetailMap(project.details || [], project.essential_specs);
   const rawPrice =
     project.price !== null && project.price !== undefined
       ? Number(project.price)

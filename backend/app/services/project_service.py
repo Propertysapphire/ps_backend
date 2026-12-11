@@ -11,7 +11,7 @@ from typing import Any, Literal
 from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
 from app.models.builder import Builder
 from app.models.category import Category
@@ -77,6 +77,44 @@ def _ensure_unique_project(
             status_code=status.HTTP_409_CONFLICT,
             detail="A project with this name or slug already exists.",
         )
+
+
+_CARD_SPEC_KEYS = {
+    "configurations",
+    "area",
+    "super built-up area",
+    "plot area",
+    "built-up area",
+    "available floor area",
+    "available area",
+    "parking",
+    "parking availability",
+    "available sizes",
+    "plot sizes",
+    "approvals",
+    "statutory approvals",
+    "amenities",
+    "key highlights",
+    "facilities",
+}
+_HIGHLIGHT_SPEC_KEYS = {"amenities", "key highlights", "facilities"}
+
+
+def _extract_essential_specs(details: list[ProjectDetail]) -> dict[str, str]:
+    """Extract only card-relevant specification keys for lightweight list responses."""
+    specs: dict[str, str] = {}
+    for item in details:
+        key = (item.detail_name or "").strip().lower()
+        val = (item.detail_value or "").strip()
+        if not key or not val or key not in _CARD_SPEC_KEYS:
+            continue
+        if key in _HIGHLIGHT_SPEC_KEYS:
+            top_items = [part.strip() for part in val.split(",") if part.strip()][:3]
+            if top_items:
+                specs[key] = ", ".join(top_items)
+        else:
+            specs[key] = val
+    return specs
 
 
 def _load_full_project_query():
@@ -196,10 +234,35 @@ def get_projects(
         )
 
     items_stmt = select(Project).options(
+        load_only(
+            Project.id,
+            Project.category_id,
+            Project.builder_id,
+            Project.name,
+            Project.slug,
+            Project.main_image,
+            Project.short_description,
+            Project.location,
+            Project.city,
+            Project.price,
+            Project.price_label,
+            Project.possession,
+            Project.status,
+            Project.is_featured,
+            Project.created_at,
+        ),
         joinedload(Project.category),
-        joinedload(Project.builder),
-        selectinload(Project.images),
-        selectinload(Project.details),
+        joinedload(Project.builder).load_only(
+            Builder.id,
+            Builder.name,
+            Builder.short_name,
+        ),
+        selectinload(Project.details).load_only(
+            ProjectDetail.id,
+            ProjectDetail.project_id,
+            ProjectDetail.detail_name,
+            ProjectDetail.detail_value,
+        ),
     )
     count_stmt = select(func.count(Project.id))
 
@@ -222,14 +285,21 @@ def get_projects(
 
     items_stmt = items_stmt.offset(skip).limit(limit)
 
-    items = [_sort_project_images(item) for item in db.scalars(items_stmt).unique().all()]
-    total = db.scalar(count_stmt) or 0
+    items = list(db.scalars(items_stmt).unique().all())
+    for item in items:
+        item.essential_specs = _extract_essential_specs(item.details)
+
+    if skip == 0 and len(items) < limit:
+        total = len(items)
+    else:
+        total = db.scalar(count_stmt) or 0
 
     return {
         "items": items,
         "total": total,
         "skip": skip,
         "limit": limit,
+        "has_more": (skip + len(items)) < total,
     }
 
 

@@ -33,7 +33,10 @@ export const CategoryPage = () => {
 
     async function load() {
       try {
-        const catRes = await fetchCategories({ status: true, limit: 100 }, { signal });
+        const [catRes, projRes] = await Promise.all([
+          fetchCategories({ status: true, limit: 50 }, { signal }),
+          fetchProjects({ limit: 50, sortBy: 'newest' }, { signal }),
+        ]);
         if (signal.aborted) return;
 
         const matched = (catRes?.items || []).find(
@@ -49,13 +52,11 @@ export const CategoryPage = () => {
           return;
         }
 
-        const projRes = await fetchProjects(
-          { categoryId: matched.id, limit: 100, sortBy: 'newest' },
-          { signal },
-        );
-        if (signal.aborted) return;
+        const mapped = (projRes?.items || [])
+          .map(mapProjectToFrontend)
+          .filter((item) => item && item.categoryId === matched.id);
 
-        setProperties((projRes?.items || []).map(mapProjectToFrontend).filter(Boolean));
+        setProperties(mapped);
         setLoading(false);
       } catch (err) {
         if (signal.aborted) return;

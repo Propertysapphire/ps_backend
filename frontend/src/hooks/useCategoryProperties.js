@@ -14,28 +14,23 @@ export function useCategoryProperties(bucketName) {
 
     async function load() {
       try {
-        const catRes = await fetchCategories({ status: true, limit: 100 }, { signal });
+        const [catRes, projRes] = await Promise.all([
+          fetchCategories({ status: true, limit: 50 }, { signal }),
+          fetchProjects({ limit: 50, sortBy: 'newest' }, { signal }),
+        ]);
         if (signal.aborted) return;
 
         const matchingCat = (catRes?.items || []).find(
           (cat) => matchCategoryBucket(cat.name) === bucketName,
         );
 
-        const projRes = await fetchProjects(
-          {
-            categoryId: matchingCat?.id,
-            limit: 100,
-            sortBy: 'newest',
-          },
-          { signal },
-        );
-        if (signal.aborted) return;
-
         const mapped = (projRes?.items || [])
           .map(mapProjectToFrontend)
           .filter(Boolean)
           .filter((item) =>
-            matchingCat ? true : matchCategoryBucket(item.category) === bucketName,
+            matchingCat
+              ? item.categoryId === matchingCat.id
+              : matchCategoryBucket(item.category) === bucketName,
           );
 
         setProperties(mapped);

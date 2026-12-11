@@ -137,6 +137,14 @@ class ProjectUpdate(BaseModel):
         return _validate_status(value)
 
 
+class BuilderListSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    short_name: str | None = None
+
+
 class ProjectListItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -146,23 +154,18 @@ class ProjectListItem(BaseModel):
     name: str
     slug: str
     main_image: str | None = None
-    main_image_public_id: str | None = None
     short_description: str | None = None
-    description: str | None = None
     location: str | None = None
     city: str | None = None
     price: Decimal | None = None
     price_label: str | None = None
-    rera_id: str | None = None
     possession: str | None = None
     status: str
     is_featured: bool
     created_at: datetime
-    updated_at: datetime
     category: CategoryOut
-    builder: BuilderSummary | None = None
-    images: list[ProjectImageOut] = Field(default_factory=list)
-    details: list[ProjectDetailOut] = Field(default_factory=list)
+    builder: BuilderListSummary | None = None
+    essential_specs: dict[str, str] = Field(default_factory=dict)
 
 
 class ProjectListResponse(BaseModel):
@@ -170,6 +173,7 @@ class ProjectListResponse(BaseModel):
     total: int
     skip: int
     limit: int
+    has_more: bool = False
 
 
 class ProjectOut(BaseModel):

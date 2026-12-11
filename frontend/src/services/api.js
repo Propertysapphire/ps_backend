@@ -216,13 +216,64 @@ export function setProjectMainImage(projectId, payload) {
   });
 }
 
+const CATEGORIES_CACHE_TTL_MS = 60 * 1000;
+const categoriesCache = new Map();
+const categoriesInFlight = new Map();
+
+export function invalidateCategoriesCache() {
+  categoriesCache.clear();
+}
+
 export function fetchCategories(
   { skip = 0, limit = 20, status } = {},
   options = {},
 ) {
-  return request("/api/categories", {
-    params: { skip, limit, status },
-    signal: options.signal,
+  const cacheKey = `${skip}:${limit}:${status ?? "all"}`;
+  const now = Date.now();
+
+  if (!options.forceRefresh) {
+    const cached = categoriesCache.get(cacheKey);
+    if (cached && now - cached.timestamp < CATEGORIES_CACHE_TTL_MS) {
+      return Promise.resolve(cached.data);
+    }
+  }
+
+  let pending = categoriesInFlight.get(cacheKey);
+  if (!pending) {
+    pending = request("/api/categories", {
+      params: { skip, limit, status },
+    })
+      .then((data) => {
+        categoriesCache.set(cacheKey, { data, timestamp: Date.now() });
+        return data;
+      })
+      .finally(() => {
+        categoriesInFlight.delete(cacheKey);
+      });
+    categoriesInFlight.set(cacheKey, pending);
+  }
+
+  if (!options.signal) {
+    return pending;
+  }
+
+  return new Promise((resolve, reject) => {
+    if (options.signal.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+    options.signal.addEventListener("abort", onAbort, { once: true });
+    pending.then(
+      (data) => {
+        options.signal.removeEventListener("abort", onAbort);
+        resolve(data);
+      },
+      (err) => {
+        options.signal.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
   });
 }
 
@@ -233,6 +284,7 @@ export function getCategoryById(categoryId, options = {}) {
 }
 
 export function createCategory({ name, status = true }) {
+  invalidateCategoriesCache();
   return request("/api/categories", {
     method: "POST",
     body: { name, status },
@@ -240,6 +292,7 @@ export function createCategory({ name, status = true }) {
 }
 
 export function updateCategory(categoryId, payload) {
+  invalidateCategoriesCache();
   return request(`/api/categories/${categoryId}`, {
     method: "PUT",
     body: payload,
@@ -247,6 +300,7 @@ export function updateCategory(categoryId, payload) {
 }
 
 export function deleteCategory(categoryId) {
+  invalidateCategoriesCache();
   return request(`/api/categories/${categoryId}`, {
     method: "DELETE",
   });

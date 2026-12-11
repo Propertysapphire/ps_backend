@@ -28,7 +28,7 @@ export const HomePage = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchProjects({ limit: 100, sortBy: 'newest' }, { signal: controller.signal })
+    fetchProjects({ limit: 36, sortBy: 'newest' }, { signal: controller.signal })
       .then((res) => {
         if (!controller.signal.aborted) {
           setProjects((res?.items || []).map(mapProjectToFrontend).filter(Boolean));
@@ -149,7 +149,7 @@ export const HomePage = () => {
 
           {/* Glassmorphic Property Search Bar */}
           <div className="max-w-4xl mx-auto">
-            <PropertySearch />
+            <PropertySearch projects={projects} />
           </div>
         </div>
       </section>

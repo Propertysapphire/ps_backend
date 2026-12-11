@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, ChevronDown } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
@@ -6,33 +6,45 @@ import { fetchCategories, fetchProjects } from '../../services/api';
 import { matchCategoryBucket } from '../../services/propertyMapper';
 import { getProjectCityNames } from '../../utils/locationUtils';
 
-export const PropertySearch = ({ className = '' }) => {
+export const PropertySearch = ({ className = '', projects = null }) => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
   const [categories, setCategories] = useState([]);
-  const [cities, setCities] = useState([]);
+  const [fetchedCities, setFetchedCities] = useState([]);
   const [propertyType, setPropertyType] = useState('Flats');
   const [location, setLocation] = useState('all');
   const [budget, setBudget] = useState('all');
 
+  const cities = useMemo(() => {
+    if (Array.isArray(projects)) {
+      return getProjectCityNames(projects);
+    }
+    return fetchedCities;
+  }, [projects, fetchedCities]);
+
   useEffect(() => {
     const controller = new AbortController();
-    Promise.allSettled([
-      fetchCategories({ status: true, limit: 100 }, { signal: controller.signal }),
-      fetchProjects({ limit: 100 }, { signal: controller.signal }),
-    ]).then(([catRes, projRes]) => {
+    const requests = [
+      fetchCategories({ status: true, limit: 50 }, { signal: controller.signal }),
+    ];
+
+    if (!Array.isArray(projects)) {
+      requests.push(fetchProjects({ limit: 36 }, { signal: controller.signal }));
+    }
+
+    Promise.allSettled(requests).then(([catRes, projRes]) => {
       if (controller.signal.aborted) return;
-      if (catRes.status === 'fulfilled' && catRes.value?.items?.length) {
+      if (catRes?.status === 'fulfilled' && catRes.value?.items?.length) {
         setCategories(catRes.value.items);
         setPropertyType(catRes.value.items[0].name);
       }
-      if (projRes.status === 'fulfilled' && projRes.value?.items?.length) {
-        setCities(getProjectCityNames(projRes.value.items));
+      if (projRes?.status === 'fulfilled' && projRes.value?.items?.length) {
+        setFetchedCities(getProjectCityNames(projRes.value.items));
       }
     });
     return () => controller.abort();
-  }, []);
+  }, [projects === null]);
 
   const handleSearch = (e) => {
     e.preventDefault();

@@ -26,6 +26,7 @@ import { useModalContext } from '../context/ModalContext';
 import { useToast } from '../context/ToastContext';
 import { fetchProjects, getProjectById, getProjectBySlug } from '../services/api';
 import { mapProjectToFrontend, matchCategoryBucket } from '../services/propertyMapper';
+import { getThumbnailImageUrl } from '../utils/imageUrl';
 
 export const PropertyDetailPage = () => {
   const { id } = useParams();
@@ -45,12 +46,17 @@ export const PropertyDetailPage = () => {
     const { signal } = controller;
 
     async function loadProperty() {
-      try {
-        const isNumeric = /^\d+$/.test(String(id || '').trim());
-        const raw = isNumeric
-          ? await getProjectById(Number(id), { signal })
-          : await getProjectBySlug(id, { signal });
+      const isNumeric = /^\d+$/.test(String(id || '').trim());
+      const projectPromise = isNumeric
+        ? getProjectById(Number(id), { signal })
+        : getProjectBySlug(id, { signal });
+      const relatedPromise = fetchProjects(
+        { limit: 20, sortBy: 'newest' },
+        { signal },
+      ).catch(() => null);
 
+      try {
+        const raw = await projectPromise;
         if (signal.aborted) return;
 
         const mapped = mapProjectToFrontend(raw);
@@ -60,17 +66,32 @@ export const PropertyDetailPage = () => {
 
         if (mapped?.categoryId) {
           try {
-            const relRes = await fetchProjects(
-              { categoryId: mapped.categoryId, limit: 6 },
-              { signal },
-            );
-            if (!signal.aborted) {
-              const related = (relRes?.items || [])
+            const relRes = await relatedPromise;
+            if (signal.aborted) return;
+
+            let related = (relRes?.items || [])
+              .map(mapProjectToFrontend)
+              .filter(
+                (p) =>
+                  p &&
+                  p.id !== mapped.id &&
+                  p.categoryId === mapped.categoryId,
+              )
+              .slice(0, 3);
+
+            if (related.length === 0) {
+              const catRelRes = await fetchProjects(
+                { categoryId: mapped.categoryId, limit: 4 },
+                { signal },
+              );
+              if (signal.aborted) return;
+              related = (catRelRes?.items || [])
                 .map(mapProjectToFrontend)
                 .filter((p) => p && p.id !== mapped.id)
                 .slice(0, 3);
-              setRelatedProperties(related);
             }
+
+            setRelatedProperties(related);
           } catch {
             // Non-blocking for main property view
           }
@@ -256,6 +277,8 @@ export const PropertyDetailPage = () => {
                 <img
                   src={images[activePhotoIdx] || images[0]}
                   alt={`${property.name} Showcase Photo ${activePhotoIdx + 1}`}
+                  loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   onClick={() => setIsLightboxOpen(true)}
                   onError={(e) => {
@@ -320,9 +343,10 @@ export const PropertyDetailPage = () => {
                       }`}
                     >
                       <img
-                        src={imgUrl}
+                        src={getThumbnailImageUrl(imgUrl)}
                         alt={`Thumbnail ${idx + 1}`}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </button>
