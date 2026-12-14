@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Calendar, ExternalLink } from 'lucide-react';
 import { useModalContext } from '../../context/ModalContext';
 import { CONTACT_INFO } from '../../utils/contactInfo';
+import logoWhite from '../../assets/logo-white.png';
 
 export const Footer = () => {
   const { openEnquiryModal } = useModalContext();
@@ -17,7 +18,7 @@ export const Footer = () => {
             <div className="mb-5">
               <Link to="/" aria-label="Property Sapphire Home">
                 <img
-                  src="/assets/logo-white.png"
+                  src={logoWhite}
                   alt="Property Sapphire"
                   className="h-12 sm:h-14 w-auto object-contain"
                 />

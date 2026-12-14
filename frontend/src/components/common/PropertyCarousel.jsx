@@ -149,7 +149,7 @@ export const PropertyCarousel = ({
         return (
           <img
             key={idx}
-            src={getThumbnailImageUrl(imgUrl)}
+            src={getThumbnailImageUrl(imgUrl, 800, 600)}
             alt={`${projectName} - Photo ${idx + 1}`}
             loading="lazy"
             decoding="async"
