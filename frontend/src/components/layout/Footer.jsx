@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Calendar, ExternalLink } from 'lucide-react';
 import { useModalContext } from '../../context/ModalContext';
 import { CONTACT_INFO } from '../../utils/contactInfo';
-import logoWhite from '../../assets/logo-white.png';
+import logoWhite from '../../assets/logo-white.svg';
 
 export const Footer = () => {
   const { openEnquiryModal } = useModalContext();
