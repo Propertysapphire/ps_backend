@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, Calendar } from 'lucide-react';
+import { MapPin, Phone, Mail, Calendar, ExternalLink } from 'lucide-react';
 import { useModalContext } from '../../context/ModalContext';
+import { CONTACT_INFO } from '../../utils/contactInfo';
 
 export const Footer = () => {
   const { openEnquiryModal } = useModalContext();
@@ -180,19 +181,47 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-3 text-xs text-slate-300">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
-                <span>
-                  Property Sapphire, Level 14, Sapphire Heights, MG Road / Outer Ring Road
-                  Corridor, Bengaluru, Karnataka 560001
-                </span>
+                <a
+                  href={CONTACT_INFO.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2.5 text-slate-300 hover:text-[#C6A15B] transition-colors group"
+                >
+                  <MapPin className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
+                  <span>
+                    <span className="block">{CONTACT_INFO.locationLabel}</span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C6A15B] group-hover:underline mt-0.5">
+                      <span>Get Directions on Google Maps</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </span>
+                  </span>
+                </a>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#C6A15B] shrink-0" />
-                <span>+91 80 4920 7000 / +91 98800 12345</span>
+              <li className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <a
+                    href={CONTACT_INFO.primaryTel}
+                    className="hover:text-white transition-colors"
+                  >
+                    {CONTACT_INFO.primaryPhoneDisplay}
+                  </a>
+                  <a
+                    href={CONTACT_INFO.secondaryTel}
+                    className="hover:text-white transition-colors"
+                  >
+                    {CONTACT_INFO.secondaryPhoneDisplay}
+                  </a>
+                </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#C6A15B] shrink-0" />
-                <span>enquiries@propertysapphire.com</span>
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="hover:text-white transition-colors"
+                >
+                  {CONTACT_INFO.email}
+                </a>
               </li>
               <li className="pt-2">
                 <button

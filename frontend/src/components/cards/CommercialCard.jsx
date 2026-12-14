@@ -14,7 +14,7 @@ export const CommercialCard = ({ commercial, className = '' }) => {
 
   return (
     <div
-      className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group ${className}`}
+      className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between min-w-0 group ${className}`}
     >
       <PropertyCarousel
         images={commercial.images}
@@ -23,10 +23,10 @@ export const CommercialCard = ({ commercial, className = '' }) => {
         imageCount={commercial.imageCount}
       />
 
-      <div className="p-6 flex-1 flex flex-col justify-between">
-        <div>
+      <div className="p-6 flex-1 min-w-0 flex flex-col justify-between">
+        <div className="min-w-0">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-bold text-[#174A85] tracking-wider uppercase">
+            <span className="text-xs font-bold text-[#174A85] tracking-wider uppercase wrap-anywhere min-w-0">
               {commercial.builder}
             </span>
             <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-blue-50 text-blue-700 border border-blue-200">
@@ -48,15 +48,15 @@ export const CommercialCard = ({ commercial, className = '' }) => {
           {(hasAvailableArea || hasParking) && (
             <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs mb-3 space-y-1">
               {hasAvailableArea && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-slate-400 font-medium">Available Floor Area:</span>
-                  <span className="font-bold text-[#102B50]">{commercial.availableArea}</span>
+                  <span className="font-bold text-[#102B50] wrap-anywhere">{commercial.availableArea}</span>
                 </div>
               )}
               {hasParking && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-slate-400 font-medium">Parking Availability:</span>
-                  <span className="font-bold text-slate-700">{commercial.parking}</span>
+                  <span className="font-bold text-slate-700 wrap-anywhere">{commercial.parking}</span>
                 </div>
               )}
             </div>
@@ -87,17 +87,17 @@ export const CommercialCard = ({ commercial, className = '' }) => {
         </div>
 
         {/* Footer Pricing & Actions */}
-        <div className="border-t border-slate-100 pt-4 mt-2 flex items-center justify-between gap-2">
-          <div>
+        <div className="border-t border-slate-100 pt-4 mt-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <span className="text-[11px] uppercase tracking-wider text-slate-400 block font-semibold">
               Pricing / Lease
             </span>
-            <span className="text-sm font-extrabold text-[#102B50]">
+            <span className="text-sm font-extrabold text-[#102B50] wrap-anywhere">
               {commercial.priceLabel}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               to={`/properties/${commercial.id}`}
               className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors whitespace-nowrap"

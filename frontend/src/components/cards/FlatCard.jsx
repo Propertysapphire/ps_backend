@@ -12,7 +12,7 @@ export const FlatCard = ({ flat, className = '' }) => {
 
   return (
     <div
-      className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group ${className}`}
+      className={`rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between min-w-0 group ${className}`}
     >
       {/* Image Carousel */}
       <PropertyCarousel
@@ -23,11 +23,11 @@ export const FlatCard = ({ flat, className = '' }) => {
       />
 
       {/* Card Body */}
-      <div className="p-6 flex-1 flex flex-col justify-between">
-        <div>
+      <div className="p-6 flex-1 min-w-0 flex flex-col justify-between">
+        <div className="min-w-0">
           {/* Builder & Status */}
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-bold text-[#174A85] tracking-wider uppercase">
+            <span className="text-xs font-bold text-[#174A85] tracking-wider uppercase wrap-anywhere min-w-0">
               {flat.builder}
             </span>
             <StatusBadge status={flat.status} statusType={flat.statusType} />
@@ -90,17 +90,17 @@ export const FlatCard = ({ flat, className = '' }) => {
         </div>
 
         {/* Footer Pricing & Dual Action Buttons */}
-        <div className="border-t border-slate-100 pt-4 mt-2 flex items-center justify-between gap-2">
-          <div>
+        <div className="border-t border-slate-100 pt-4 mt-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <span className="text-[11px] uppercase tracking-wider text-slate-400 block font-semibold">
               Starting Price
             </span>
-            <span className="text-base font-extrabold text-[#102B50]">
+            <span className="text-base font-extrabold text-[#102B50] wrap-anywhere">
               {flat.startingPrice}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               to={`/properties/${flat.id}`}
               className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors whitespace-nowrap"

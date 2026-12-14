@@ -7,6 +7,7 @@ import {
   PROPERTY_CITIES,
 } from '../../utils/propertyConstants.js'
 import { PropertyImagesManager } from './PropertyImagesManager.jsx'
+import { RichTextEditor } from './RichTextEditor.jsx'
 
 function createDetailRow(detailName = '', detailValue = '', keyId = 1) {
   return {
@@ -15,6 +16,8 @@ function createDetailRow(detailName = '', detailValue = '', keyId = 1) {
     detail_value: detailValue,
   }
 }
+
+const CUSTOM_CITY_VALUE = '__custom__'
 
 export function PropertyFormModal({
   mode = 'create',
@@ -38,6 +41,7 @@ export function PropertyFormModal({
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState('')
   const [city, setCity] = useState('')
+  const [isCustomCity, setIsCustomCity] = useState(false)
   const [price, setPrice] = useState('')
   const [priceLabel, setPriceLabel] = useState('')
   const [reraId, setReraId] = useState('')
@@ -73,7 +77,11 @@ export function PropertyFormModal({
         setShortDescription(data.short_description || '')
         setDescription(data.description || '')
         setLocation(data.location || '')
-        setCity(normalizePropertyCity(data.city))
+        const normalizedCity = normalizePropertyCity(data.city)
+        setCity(normalizedCity)
+        setIsCustomCity(
+          Boolean(normalizedCity && !PROPERTY_CITIES.includes(normalizedCity)),
+        )
         setPrice(
           data.price !== null && data.price !== undefined
             ? String(data.price)
@@ -481,14 +489,12 @@ export function PropertyFormModal({
                 <label htmlFor="prop-desc" className="ps-label">
                   Full Description
                 </label>
-                <textarea
+                <RichTextEditor
                   id="prop-desc"
-                  rows={4}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={setDescription}
                   placeholder="Detailed property overview, amenities, and highlights..."
                   disabled={isSubmitting}
-                  className="w-full p-3 bg-surface text-text-primary border border-border rounded-sm text-sm placeholder:text-text-secondary transition-colors duration-150 focus:outline-none focus:border-primary focus:ring-3 focus:ring-focus-ring"
                 />
               </div>
             </div>
@@ -580,10 +586,19 @@ export function PropertyFormModal({
                   </label>
                   <select
                     id="prop-city"
-                    value={city}
-                    onChange={(e) =>
-                      setCity(normalizePropertyCity(e.target.value))
-                    }
+                    value={isCustomCity ? CUSTOM_CITY_VALUE : city}
+                    onChange={(e) => {
+                      const selected = e.target.value
+                      if (selected === CUSTOM_CITY_VALUE) {
+                        setIsCustomCity(true)
+                        if (PROPERTY_CITIES.includes(city)) {
+                          setCity('')
+                        }
+                      } else {
+                        setIsCustomCity(false)
+                        setCity(normalizePropertyCity(selected))
+                      }
+                    }}
                     disabled={isSubmitting}
                     className="ps-input"
                   >
@@ -593,10 +608,22 @@ export function PropertyFormModal({
                         {option}
                       </option>
                     ))}
-                    {city && !PROPERTY_CITIES.includes(city) && (
-                      <option value={city}>{city} (existing)</option>
-                    )}
+                    <option value={CUSTOM_CITY_VALUE}>
+                      Other (Enter custom city)
+                    </option>
                   </select>
+                  {isCustomCity && (
+                    <input
+                      type="text"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Enter custom city name"
+                      maxLength={100}
+                      disabled={isSubmitting}
+                      aria-label="Custom city name"
+                      className="ps-input mt-2"
+                    />
+                  )}
                 </div>
 
                 <div>

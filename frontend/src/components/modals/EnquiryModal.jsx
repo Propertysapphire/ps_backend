@@ -3,14 +3,7 @@ import { X, Send, CheckCircle2, MessageCircle, ShieldCheck, AlertCircle } from '
 import { useModalContext } from '../../context/ModalContext';
 import { useLeadContext } from '../../context/LeadContext';
 import { useToast } from '../../context/ToastContext';
-import { fetchCategories, fetchProjects } from '../../services/api';
-import { getProjectCityNames, normalizeCityName } from '../../utils/locationUtils';
-import {
-  filterProjectsByCategory,
-  filterProjectsByLocation,
-  normalizePropertyCategory,
-} from '../../utils/propertySelectionUtils';
-import { ResponsiveDropdown } from '../common/ResponsiveDropdown';
+import { CONTACT_INFO } from '../../utils/contactInfo';
 
 export const EnquiryModal = () => {
   const {
@@ -57,76 +50,14 @@ function EnquiryModalForm({
   const { addLead, checkDuplicate } = useLeadContext();
   const { showToast } = useToast();
 
-  const [categories, setCategories] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [loadingOptions, setLoadingOptions] = useState(true);
-
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [category, setCategory] = useState(activeCategory || '');
-  const [location, setLocation] = useState('');
-  const [propertyName, setPropertyName] = useState(activePropertyName || '');
   const [message, setMessage] = useState(activeMessage || '');
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedLead, setSubmittedLead] = useState(null);
-  const categoryProjects = filterProjectsByCategory(projects, category);
-  const availableLocations = getProjectCityNames(categoryProjects);
-  const matchingProjects = filterProjectsByLocation(categoryProjects, location);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.allSettled([
-      fetchCategories({ status: true, limit: 100 }, { signal: controller.signal }),
-      fetchProjects({ limit: 100 }, { signal: controller.signal }),
-    ]).then(([catRes, projRes]) => {
-      if (controller.signal.aborted) return;
-      const loadedCategories =
-        catRes.status === 'fulfilled' ? catRes.value?.items || [] : [];
-      const loadedProjects =
-        projRes.status === 'fulfilled' ? projRes.value?.items || [] : [];
-
-      if (catRes.status === 'fulfilled') {
-        setCategories(loadedCategories);
-      }
-      if (projRes.status === 'fulfilled') {
-        setProjects(loadedProjects);
-
-        const selectedProject = loadedProjects.find(
-          (project) => project.name === activePropertyName,
-        );
-        const selectedProjectCategory = selectedProject?.category?.name;
-        const selectedProjectMatchesCategory =
-          selectedProjectCategory &&
-          normalizePropertyCategory(selectedProjectCategory) ===
-            normalizePropertyCategory(activeCategory || '');
-        const requestedCategory = selectedProjectMatchesCategory
-          ? selectedProjectCategory
-          : activeCategory || '';
-        const matchingCategory = loadedCategories.find(
-          (item) =>
-            normalizePropertyCategory(item.name) ===
-            normalizePropertyCategory(requestedCategory),
-        );
-        setCategory(matchingCategory?.name || requestedCategory);
-
-        if (
-          selectedProjectCategory &&
-          !selectedProjectMatchesCategory
-        ) {
-          setPropertyName('');
-        } else if (selectedProject) {
-          setPropertyName(selectedProject.name);
-          setLocation(normalizeCityName(selectedProject.city));
-        }
-      }
-      setLoadingOptions(false);
-    });
-
-    return () => controller.abort();
-  }, [activeCategory, activePropertyName]);
 
   const validate = () => {
     const errs = {};
@@ -136,36 +67,19 @@ function EnquiryModalForm({
       errs.fullName = 'Please enter your full legal name (minimum 3 characters).';
     }
 
-    // 2. Email Address (Required, valid format)
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email.trim()) {
-      errs.email = 'Email address is required.';
-    } else if (!emailRegex.test(email.trim())) {
-      errs.email = 'Please provide a valid email format (e.g., name@domain.com).';
-    }
-
-    // 3. Indian Mobile Number (Required, starts with 6, 7, 8, or 9, exactly 10 digits)
+    // 2. Mobile Number (Required, 10-digit Indian mobile starting with 6, 7, 8, or 9)
     const cleanPhone = phone.replace(/[\s\-+()]/g, '');
     const indianMobileRegex = /^(?:91)?[6789]\d{9}$/;
     if (!phone.trim()) {
-      errs.phone = 'Contact number is required.';
+      errs.phone = 'Mobile number is required.';
     } else if (!indianMobileRegex.test(cleanPhone)) {
       errs.phone = 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.';
     }
 
-    // 4. Property Category (Required)
-    if (!category.trim()) {
-      errs.category = 'Please select a property category.';
-    }
-
-    // 5. Preferred Location (Required)
-    if (!location.trim()) {
-      errs.location = 'Please specify your preferred city or micro-market.';
-    }
-
-    // 6. Property Name (Required)
-    if (!propertyName.trim()) {
-      errs.propertyName = 'Please select a property name.';
+    // 3. Email Address (Optional; validate format only if provided)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (email.trim() && !emailRegex.test(email.trim())) {
+      errs.email = 'Please provide a valid email format (e.g., name@domain.com).';
     }
 
     // Duplicate check
@@ -173,11 +87,11 @@ function EnquiryModalForm({
       const isDupe = checkDuplicate({
         phone: cleanPhone,
         email: email.trim(),
-        propertyName: propertyName.trim(),
+        propertyName: activePropertyName || '',
       });
       if (isDupe) {
         errs.form =
-          'An active enquiry for this property has already been registered with your contact details. Our team is already preparing your personalized portfolio.';
+          'An active enquiry has already been registered with your contact details. Our team is already preparing your personalized portfolio.';
       }
     }
 
@@ -201,9 +115,8 @@ function EnquiryModalForm({
         fullName: fullName.trim(),
         email: email.trim(),
         phone: formattedPhone,
-        category,
-        location: location.trim(),
-        propertyName: propertyName.trim() || 'General Portfolio Enquiry',
+        category: activeCategory || '',
+        propertyName: activePropertyName || '',
         message: message.trim(),
       });
 
@@ -211,7 +124,6 @@ function EnquiryModalForm({
       setFullName('');
       setEmail('');
       setPhone('');
-      setLocation('');
       setMessage('');
       setErrors({});
       showToast(`Enquiry registered! Reference: ${created.id}`, 'success');
@@ -230,7 +142,6 @@ function EnquiryModalForm({
     setFullName('');
     setEmail('');
     setPhone('');
-    setLocation('');
     setMessage('');
     setErrors({});
   };
@@ -262,8 +173,8 @@ function EnquiryModalForm({
             Schedule Private Inspection & Pricing
           </h3>
           <p className="text-xs text-slate-200 mt-1 leading-relaxed">
-            {propertyName
-              ? `Requesting priority access, brochure & pricing for: ${propertyName}`
+            {activePropertyName
+              ? `Requesting priority access, brochure & pricing for: ${activePropertyName}`
               : 'Connect with our accredited luxury real estate advisors.'}
           </p>
         </div>
@@ -304,10 +215,10 @@ function EnquiryModalForm({
                 )}
               </div>
 
-              {/* Email Address */}
+              {/* Email Address (Optional) */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Email Address <span className="text-red-500">*</span>
+                  Email Address
                 </label>
                 <input
                   type="email"
@@ -332,7 +243,7 @@ function EnquiryModalForm({
               {/* Contact Phone (Indian Mobile) */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Phone Number (Indian Mobile) <span className="text-red-500">*</span>
+                  Mobile Number <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-xs font-bold text-slate-500 pointer-events-none">
@@ -345,7 +256,7 @@ function EnquiryModalForm({
                       setPhone(e.target.value);
                       if (errors.phone) setErrors((prev) => ({ ...prev, phone: null }));
                     }}
-                    placeholder="98800 12345"
+                    placeholder="93530 82989"
                     maxLength={14}
                     disabled={isSubmitting}
                     className={`w-full pl-12 pr-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
@@ -361,129 +272,6 @@ function EnquiryModalForm({
                   <p className="text-[11px] text-slate-400 mt-1">
                     10-digit mobile number starting with 6, 7, 8, or 9
                   </p>
-                )}
-              </div>
-
-              {/* Category & Preferred Location */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    id="enquiry-category-label"
-                    htmlFor="enquiry-category"
-                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
-                  >
-                    Property Category <span className="text-red-500">*</span>
-                  </label>
-                  <ResponsiveDropdown
-                    id="enquiry-category"
-                    labelId="enquiry-category-label"
-                    value={category}
-                    options={categories.map((cat) => ({
-                      id: cat.id,
-                      value: cat.name,
-                      label: cat.name,
-                    }))}
-                    placeholder={
-                      loadingOptions ? 'Loading categories...' : 'Select a category...'
-                    }
-                    disabled={isSubmitting || loadingOptions}
-                    hasError={Boolean(errors.category)}
-                    onChange={(selectedCategory) => {
-                      setCategory(selectedCategory);
-                      setPropertyName('');
-                      const nextLocations = getProjectCityNames(
-                        filterProjectsByCategory(projects, selectedCategory),
-                      );
-                      if (
-                        location &&
-                        !nextLocations.includes(normalizeCityName(location))
-                      ) {
-                        setLocation('');
-                      }
-                      if (errors.category) setErrors((prev) => ({ ...prev, category: null }));
-                    }}
-                  />
-                  {errors.category && (
-                    <p className="text-xs text-red-600 mt-1 font-medium">{errors.category}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    id="enquiry-location-label"
-                    htmlFor="enquiry-location"
-                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
-                  >
-                    Preferred Location <span className="text-red-500">*</span>
-                  </label>
-                  <ResponsiveDropdown
-                    id="enquiry-location"
-                    labelId="enquiry-location-label"
-                    value={location}
-                    options={availableLocations.map((city) => ({
-                      id: city,
-                      value: city,
-                      label: city,
-                    }))}
-                    placeholder={
-                      loadingOptions
-                        ? 'Loading locations...'
-                        : availableLocations.length
-                          ? 'Select a location...'
-                          : 'No locations available...'
-                    }
-                    disabled={
-                      isSubmitting ||
-                      loadingOptions ||
-                      availableLocations.length === 0
-                    }
-                    hasError={Boolean(errors.location)}
-                    onChange={(selectedLocation) => {
-                      setLocation(selectedLocation);
-                      setPropertyName('');
-                      if (errors.location) setErrors((prev) => ({ ...prev, location: null }));
-                    }}
-                  />
-                  {errors.location && (
-                    <p className="text-xs text-red-600 mt-1 font-medium">{errors.location}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Property Name Dropdown */}
-              <div>
-                <label
-                  id="enquiry-property-label"
-                  htmlFor="enquiry-property"
-                  className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
-                >
-                  Property Name <span className="text-red-500">*</span>
-                </label>
-                <ResponsiveDropdown
-                  id="enquiry-property"
-                  labelId="enquiry-property-label"
-                  value={propertyName}
-                  options={matchingProjects.map((project) => ({
-                    id: project.id,
-                    value: project.name,
-                    label: project.name,
-                  }))}
-                  placeholder={
-                    loadingOptions
-                      ? 'Loading properties...'
-                      : category && matchingProjects.length === 0
-                        ? 'No properties in this category...'
-                        : 'Select a property...'
-                  }
-                  disabled={isSubmitting || loadingOptions}
-                  hasError={Boolean(errors.propertyName)}
-                  onChange={(selectedProperty) => {
-                    setPropertyName(selectedProperty);
-                    if (errors.propertyName) setErrors((prev) => ({ ...prev, propertyName: null }));
-                  }}
-                />
-                {errors.propertyName && (
-                  <p className="text-xs text-red-600 mt-1 font-medium">{errors.propertyName}</p>
                 )}
               </div>
 
@@ -596,26 +384,20 @@ function EnquiryModalForm({
                 <span className="font-semibold text-slate-500">Contact Number:</span>
                 <span className="font-mono font-bold text-slate-800">{submittedLead.phone}</span>
               </div>
-              <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
-                <span className="font-semibold text-slate-500">Email:</span>
-                <span className="font-mono text-slate-700">{submittedLead.email}</span>
-              </div>
-              <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
-                <span className="font-semibold text-slate-500">Category & Property:</span>
-                <span className="font-bold text-[#174A85] text-right">
-                  {submittedLead.propertyName} ({submittedLead.interestedIn})
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
-                <span className="font-semibold text-slate-500">Preferred Location:</span>
-                <span className="text-slate-800">{submittedLead.preferredLocation}</span>
-              </div>
-              <div className="pt-1">
-                <span className="font-semibold text-slate-500 block mb-0.5">Enquiry Note:</span>
-                <p className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200 italic">
-                  "{submittedLead.message}"
-                </p>
-              </div>
+              {submittedLead.email && (
+                <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
+                  <span className="font-semibold text-slate-500">Email:</span>
+                  <span className="font-mono text-slate-700 wrap-anywhere">{submittedLead.email}</span>
+                </div>
+              )}
+              {submittedLead.message && (
+                <div className="pt-1">
+                  <span className="font-semibold text-slate-500 block mb-0.5">Enquiry Note:</span>
+                  <p className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200 italic">
+                    "{submittedLead.message}"
+                  </p>
+                </div>
+              )}
               <div className="flex justify-between pt-1 text-[11px] text-slate-400">
                 <span>Logged At:</span>
                 <span>{submittedLead.date}</span>
@@ -625,8 +407,8 @@ function EnquiryModalForm({
             {/* Actions: WhatsApp & Submit Another */}
             <div className="space-y-2.5 max-w-md mx-auto">
               <a
-                href={`https://wa.me/919880012345?text=${encodeURIComponent(
-                  `Hello Property Sapphire team, I have submitted an enquiry for ${submittedLead.propertyName} (Lead Ref: ${submittedLead.id}). Please share the official brochure, price sheet, and inspection schedule.`
+                href={`https://wa.me/${CONTACT_INFO.primaryWhatsapp}?text=${encodeURIComponent(
+                  `Hello Property Sapphire team, I have submitted an enquiry ${submittedLead.propertyName ? `for ${submittedLead.propertyName} ` : ''}(Lead Ref: ${submittedLead.id}). Please share the official brochure, price sheet, and inspection schedule.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -439,9 +439,6 @@ export function EnquiriesPage() {
                   <th>Full Name</th>
                   <th>Email Address</th>
                   <th>Phone Number</th>
-                  <th>Property Category</th>
-                  <th>Preferred Location</th>
-                  <th>Property Name</th>
                   <th>Enquiry Message</th>
                   <th>Status</th>
                   <th>Submitted Date</th>
@@ -451,12 +448,7 @@ export function EnquiriesPage() {
               <tbody>
                 {listState.items.map((enquiry) => {
                   const isUpdatingRow = updatingStatusId === enquiry.id
-                  const {
-                    propertyCategory: categoryName,
-                    preferredLocation,
-                    propertyName,
-                    message: cleanMessage,
-                  } = parseEnquiryFields(enquiry)
+                  const { message: cleanMessage } = parseEnquiryFields(enquiry)
 
                   return (
                     <tr key={enquiry.id}>
@@ -464,23 +456,14 @@ export function EnquiriesPage() {
                         {enquiry.customer_name}
                       </td>
                       <td className="text-text-secondary whitespace-nowrap">
-                        {enquiry.email}
+                        {enquiry.email || '—'}
                       </td>
                       <td className="font-mono text-xs text-text-primary whitespace-nowrap tabular-nums">
                         {formatIndianPhone(enquiry.phone)}
                       </td>
-                      <td className="text-text-secondary whitespace-nowrap">
-                        {categoryName}
-                      </td>
-                      <td className="text-text-secondary whitespace-nowrap">
-                        {preferredLocation}
-                      </td>
-                      <td className="text-text-primary whitespace-nowrap">
-                        {propertyName}
-                      </td>
                       <td
                         title={cleanMessage || ''}
-                        className="text-xs text-text-secondary max-w-[200px] truncate"
+                        className="text-xs text-text-secondary max-w-[240px] truncate"
                       >
                         {cleanMessage || '—'}
                       </td>

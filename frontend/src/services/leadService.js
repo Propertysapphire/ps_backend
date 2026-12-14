@@ -21,7 +21,7 @@ export const isDuplicateSubmission = (newLeadData, existingSubmissions = []) => 
 
     const matchesContact =
       (cleanPhone && cleanPhone === existingPhone) ||
-      (cleanEmail && cleanEmail === existingEmail);
+      (cleanEmail && existingEmail && cleanEmail === existingEmail);
     const matchesProperty = cleanProperty === existingProperty;
 
     return matchesContact && matchesProperty;
@@ -48,9 +48,9 @@ export const registerEnquiry = (leadData) => {
     fullName: (leadData.fullName || '').trim(),
     email: (leadData.email || '').trim(),
     phone: (leadData.phone || '').trim(),
-    interestedIn: leadData.category || 'Flats',
-    propertyName: (leadData.propertyName || '').trim() || 'General Portfolio Enquiry',
-    preferredLocation: (leadData.location || '').trim() || 'Bengaluru Prime Destinations',
+    interestedIn: (leadData.category || '').trim(),
+    propertyName: (leadData.propertyName || '').trim(),
+    preferredLocation: (leadData.location || '').trim(),
     message: (leadData.message || '').trim(),
     date: formattedDate,
     timestamp: Date.now(),

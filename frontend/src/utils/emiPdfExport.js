@@ -4,6 +4,7 @@
  */
 
 import { formatIndianNumber } from './emiCalculator';
+import { CONTACT_INFO } from './contactInfo';
 
 function escapePdfText(text) {
   return String(text || '')
@@ -220,7 +221,7 @@ export function downloadLoanSummaryPdf({
     drawText({
       x: 48,
       y: 40,
-      text: 'Property Sapphire Advisory  |  +91 80 4920 7000  |  enquiries@propertysapphire.com',
+      text: `Property Sapphire Advisory  |  ${CONTACT_INFO.primaryPhoneDisplay} / ${CONTACT_INFO.secondaryPhoneDisplay}  |  ${CONTACT_INFO.email}`,
       font: '/F2',
       size: 8,
       rgb: '0.063 0.169 0.314',

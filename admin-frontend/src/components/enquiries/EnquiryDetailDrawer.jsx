@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import {
   AlertCircle,
-  Building2,
   Calendar,
-  FolderTree,
   Loader2,
   Mail,
-  MapPin,
   Phone,
   Trash2,
   User,
@@ -178,45 +175,12 @@ export function EnquiryDetailDrawer({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-border text-xs">
                   <div className="flex items-center gap-2 text-text-primary min-w-0">
                     <Mail size={14} className="text-text-secondary shrink-0" />
-                    <span className="truncate">{enquiry.email}</span>
+                    <span className="wrap-anywhere">{enquiry.email || 'Not provided'}</span>
                   </div>
                   <div className="flex items-center gap-2 font-mono text-text-primary">
                     <Phone size={14} className="text-text-secondary shrink-0" />
                     <span>{formatIndianPhone(enquiry.phone)}</span>
                   </div>
-                </div>
-              </div>
-
-              {/* Property & Location Details (All 7 Enquiry Fields) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-sm bg-surface-secondary border border-border">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-                    <FolderTree size={12} className="text-primary" />
-                    Category
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-text-primary">
-                    {parsedEnquiry.propertyCategory}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-sm bg-surface-secondary border border-border">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-                    <MapPin size={12} className="text-primary" />
-                    Preferred Location
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-text-primary">
-                    {parsedEnquiry.preferredLocation}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-sm bg-surface-secondary border border-border">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-                    <Building2 size={12} className="text-primary" />
-                    Property Name
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-text-primary">
-                    {parsedEnquiry.propertyName}
-                  </p>
                 </div>
               </div>
 

@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import RichTextContent from '../components/common/RichTextContent';
 import StatusBadge from '../components/common/StatusBadge';
 import PropertyCard from '../components/cards/PropertyCard';
 import HomeLoanEmiCalculator from '../components/sections/HomeLoanEmiCalculator';
@@ -27,6 +28,8 @@ import { useToast } from '../context/ToastContext';
 import { fetchProjects, getProjectById, getProjectBySlug } from '../services/api';
 import { mapProjectToFrontend, matchCategoryBucket } from '../services/propertyMapper';
 import { getThumbnailImageUrl } from '../utils/imageUrl';
+import { CONTACT_INFO } from '../utils/contactInfo';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 export const PropertyDetailPage = () => {
   const { id } = useParams();
@@ -112,6 +115,24 @@ export const PropertyDetailPage = () => {
     return () => controller.abort();
   }, [id, refreshTick]);
 
+  const images = property?.images || [];
+
+  const handlePrevPhoto = () => {
+    if (images.length === 0) return;
+    setActivePhotoIdx((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleNextPhoto = () => {
+    if (images.length === 0) return;
+    setActivePhotoIdx((prev) => (prev + 1) % images.length);
+  };
+
+  const gallerySwipeHandlers = useSwipeNavigation({
+    onPrev: handlePrevPhoto,
+    onNext: handleNextPhoto,
+    enabled: images.length > 1,
+  });
+
   const builderData = property?.builderObj || null;
 
   if (loading) {
@@ -179,16 +200,6 @@ export const PropertyDetailPage = () => {
       : '/flats';
 
   const categoryName = property.category || 'Properties';
-
-  const images = property.images || [];
-
-  const handlePrevPhoto = () => {
-    setActivePhotoIdx((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const handleNextPhoto = () => {
-    setActivePhotoIdx((prev) => (prev + 1) % images.length);
-  };
 
   const handleShare = () => {
     if (navigator.share) {
@@ -273,13 +284,21 @@ export const PropertyDetailPage = () => {
           {images.length > 0 && (
             <div className="mb-10">
               {/* Main Large Photo */}
-              <div className="relative h-80 sm:h-[460px] rounded-2xl overflow-hidden bg-slate-900 shadow-inner group mb-3">
+              <div
+                role="region"
+                aria-roledescription="carousel"
+                aria-label={`${property.name} showcase gallery`}
+                tabIndex={images.length > 1 ? 0 : undefined}
+                {...gallerySwipeHandlers}
+                className="relative h-80 sm:h-[460px] rounded-2xl overflow-hidden bg-slate-900 shadow-inner group mb-3 select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B]"
+              >
                 <img
                   src={images[activePhotoIdx] || images[0]}
                   alt={`${property.name} Showcase Photo ${activePhotoIdx + 1}`}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
+                  draggable={false}
                   onClick={() => setIsLightboxOpen(true)}
                   onError={(e) => {
                     e.currentTarget.onerror = null;
@@ -361,15 +380,13 @@ export const PropertyDetailPage = () => {
           {/* ======================================================== */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Left Content (8 Cols) */}
-            <div className="lg:col-span-8 space-y-8">
+            <div className="lg:col-span-8 min-w-0 space-y-8">
               {/* Description */}
               <div>
                 <h2 className="text-xl font-bold text-[#102B50] font-heading mb-3">
                   Property Description & Architecture
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  {property.description}
-                </p>
+                <RichTextContent content={property.description} />
               </div>
 
               {/* Key Specifications Table/Grid */}
@@ -377,31 +394,31 @@ export const PropertyDetailPage = () => {
                 <h3 className="text-base font-bold text-[#102B50] font-heading mb-3">
                   Key Specifications & Dimensions
                 </h3>
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-2 sm:grid-cols-3 gap-6">
-                  <div>
+                <div className="p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                  <div className="min-w-0">
                     <span className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                       Property Category
                     </span>
-                    <span className="text-xs font-bold text-[#174A85]">
+                    <span className="text-xs font-bold text-[#174A85] wrap-anywhere">
                       {property.category}
                     </span>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                       Possession Status
                     </span>
-                    <span className="text-xs font-bold text-[#102B50]">
+                    <span className="text-xs font-bold text-[#102B50] wrap-anywhere">
                       {property.status} ({property.possession || 'Immediate / Ongoing'})
                     </span>
                   </div>
 
                   {property.reraId && (
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                         RERA Registration ID
                       </span>
-                      <span className="text-xs font-mono font-bold text-slate-700">
+                      <span className="text-xs font-mono font-bold text-slate-700 wrap-anywhere">
                         {property.reraId}
                       </span>
                     </div>
@@ -555,14 +572,14 @@ export const PropertyDetailPage = () => {
                   <h3 className="text-base font-bold text-[#102B50] font-heading mb-3">
                     Curated Amenities & Lifestyle Features
                   </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     {(property.amenities || property.facilities).map((am, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-amber-50/50 border border-amber-200/50 text-xs font-semibold text-slate-800 flex items-center gap-2.5"
+                        className="p-3 rounded-xl bg-amber-50/50 border border-amber-200/50 text-xs font-semibold text-slate-800 flex items-center gap-2.5 min-w-0"
                       >
                         <Check className="w-4 h-4 text-[#C6A15B] shrink-0" />
-                        <span>{am}</span>
+                        <span className="wrap-anywhere">{am}</span>
                       </div>
                     ))}
                   </div>
@@ -571,7 +588,7 @@ export const PropertyDetailPage = () => {
             </div>
 
             {/* Right Action Deck (Sticky 4 Cols on Desktop) */}
-            <div className="lg:col-span-4 bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200 lg:sticky lg:top-28 space-y-6">
+            <div className="lg:col-span-4 min-w-0 bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200 lg:sticky lg:top-28 space-y-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#174A85] block mb-1">
                   Confidential Advisory Deck
@@ -634,7 +651,7 @@ export const PropertyDetailPage = () => {
               {/* Direct WhatsApp and Call Links */}
               <div className="pt-2 border-t border-slate-200 space-y-2">
                 <a
-                  href={`https://wa.me/919880012345?text=${encodeURIComponent(
+                  href={`https://wa.me/${CONTACT_INFO.primaryWhatsapp}?text=${encodeURIComponent(
                     `Hello Property Sapphire, I would like to request details for ${property.name}.`
                   )}`}
                   target="_blank"
@@ -646,11 +663,19 @@ export const PropertyDetailPage = () => {
                 </a>
 
                 <a
-                  href="tel:+918049207000"
+                  href={CONTACT_INFO.primaryTel}
                   className="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-white text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#102B50]" />
-                  <span>Call: +91 80 4920 7000</span>
+                  <span>Call: {CONTACT_INFO.primaryPhoneDisplay}</span>
+                </a>
+
+                <a
+                  href={CONTACT_INFO.secondaryTel}
+                  className="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-white text-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#102B50]" />
+                  <span>Alt: {CONTACT_INFO.secondaryPhoneDisplay}</span>
                 </a>
               </div>
 
@@ -734,10 +759,14 @@ export const PropertyDetailPage = () => {
             </>
           )}
 
-          <div className="max-w-5xl w-full flex flex-col items-center gap-3">
+          <div
+            {...gallerySwipeHandlers}
+            className="max-w-5xl w-full flex flex-col items-center gap-3 select-none touch-pan-y"
+          >
             <img
               src={images[activePhotoIdx] || images[0]}
               alt={`${property.name} Full View ${activePhotoIdx + 1}`}
+              draggable={false}
               className="max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
             />
             <span className="text-xs font-semibold text-slate-300">

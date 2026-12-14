@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import { listProjectImages } from '../../services/api';
+import { useSwipeNavigation } from '../../hooks/useSwipeNavigation';
 import {
   CARD_FALLBACK_IMAGE_URL,
   getThumbnailImageUrl,
@@ -44,15 +45,7 @@ export const PropertyCarousel = ({
     Number.isFinite(Number(imageCount)) ? Number(imageCount) : 0,
   );
 
-  if (totalImages === 0) {
-    return (
-      <div className="relative w-full h-64 bg-slate-800 rounded-t-2xl flex items-center justify-center text-slate-500">
-        <ImageIcon className="w-8 h-8 opacity-40" />
-      </div>
-    );
-  }
-
-  const safeIndex = currentIndex < totalImages ? currentIndex : 0;
+  const safeIndex = totalImages > 0 && currentIndex < totalImages ? currentIndex : 0;
 
   const ensureGalleryLoaded = () => {
     if (
@@ -97,16 +90,40 @@ export const PropertyCarousel = ({
     });
   };
 
+  const goToPrev = () => {
+    if (totalImages === 0) return;
+    navigateTo((safeIndex - 1 + totalImages) % totalImages);
+  };
+
+  const goToNext = () => {
+    if (totalImages === 0) return;
+    navigateTo((safeIndex + 1) % totalImages);
+  };
+
+  const swipeHandlers = useSwipeNavigation({
+    onPrev: goToPrev,
+    onNext: goToNext,
+    enabled: totalImages > 1,
+  });
+
+  if (totalImages === 0) {
+    return (
+      <div className="relative w-full h-64 bg-slate-800 rounded-t-2xl flex items-center justify-center text-slate-500">
+        <ImageIcon className="w-8 h-8 opacity-40" />
+      </div>
+    );
+  }
+
   const handlePrev = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    navigateTo((safeIndex - 1 + totalImages) % totalImages);
+    goToPrev();
   };
 
   const handleNext = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    navigateTo((safeIndex + 1) % totalImages);
+    goToNext();
   };
 
   const handleDotClick = (e, index) => {
@@ -116,7 +133,14 @@ export const PropertyCarousel = ({
   };
 
   return (
-    <div className="relative w-full h-64 overflow-hidden rounded-t-2xl bg-slate-800 group select-none">
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={`${projectName} image gallery`}
+      tabIndex={totalImages > 1 ? 0 : undefined}
+      {...swipeHandlers}
+      className="relative w-full h-64 overflow-hidden rounded-t-2xl bg-slate-800 group select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B]"
+    >
       {/* Only mount the primary image initially; load additional slides on navigation */}
       {resolvedImages.map((imgUrl, idx) => {
         if (!loadedIndices.has(idx) && idx !== safeIndex) {
@@ -129,6 +153,7 @@ export const PropertyCarousel = ({
             alt={`${projectName} - Photo ${idx + 1}`}
             loading="lazy"
             decoding="async"
+            draggable={false}
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = CARD_FALLBACK_IMAGE_URL;

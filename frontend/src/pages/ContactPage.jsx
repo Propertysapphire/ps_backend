@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
@@ -9,54 +9,25 @@ import {
   ShieldCheck,
   CheckCircle2,
   MessageCircle,
+  ExternalLink,
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import { CONTACT_INFO } from '../utils/contactInfo';
 import { useLeadContext } from '../context/LeadContext';
 import { useToast } from '../context/ToastContext';
-import { fetchCategories, fetchProjects } from '../services/api';
-import { ResponsiveDropdown } from '../components/common/ResponsiveDropdown';
-import { getProjectCityNames, normalizeCityName } from '../utils/locationUtils';
-import {
-  filterProjectsByCategory,
-  filterProjectsByLocation,
-} from '../utils/propertySelectionUtils';
 
 export const ContactPage = () => {
   const { addLead } = useLeadContext();
   const { showToast } = useToast();
 
-  const [categories, setCategories] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [loadingOptions, setLoadingOptions] = useState(true);
-
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [category, setCategory] = useState('');
-  const [propertyName, setPropertyName] = useState('');
-  const [location, setLocation] = useState('');
   const [message, setMessage] = useState('');
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedLead, setSubmittedLead] = useState(null);
-  const categoryProjects = filterProjectsByCategory(projects, category);
-  const availableLocations = getProjectCityNames(categoryProjects);
-  const matchingProjects = filterProjectsByLocation(categoryProjects, location);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.allSettled([
-      fetchCategories({ status: true, limit: 100 }, { signal: controller.signal }),
-      fetchProjects({ limit: 100 }, { signal: controller.signal }),
-    ]).then(([catRes, projRes]) => {
-      if (controller.signal.aborted) return;
-      if (catRes.status === 'fulfilled') setCategories(catRes.value?.items || []);
-      if (projRes.status === 'fulfilled') setProjects(projRes.value?.items || []);
-      setLoadingOptions(false);
-    });
-    return () => controller.abort();
-  }, []);
 
   const validate = () => {
     const errs = {};
@@ -66,7 +37,7 @@ export const ContactPage = () => {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email.trim() || !emailRegex.test(email.trim())) {
+    if (email.trim() && !emailRegex.test(email.trim())) {
       errs.email = 'Please enter a valid email address.';
     }
 
@@ -75,18 +46,6 @@ export const ContactPage = () => {
     if (!phone.trim() || !indianMobileRegex.test(cleanPhone)) {
       errs.phone =
         'Please enter a valid 10-digit Indian mobile number (starts with 6, 7, 8, or 9).';
-    }
-
-    if (!category.trim()) {
-      errs.category = 'Please select a property category.';
-    }
-
-    if (!location.trim()) {
-      errs.location = 'Preferred location is required.';
-    }
-
-    if (!propertyName.trim()) {
-      errs.propertyName = 'Please select a property name.';
     }
 
     setErrors(errs);
@@ -108,9 +67,6 @@ export const ContactPage = () => {
         fullName: fullName.trim(),
         email: email.trim(),
         phone: formattedPhone,
-        category,
-        location: location.trim(),
-        propertyName: propertyName.trim(),
         message: message.trim(),
       });
 
@@ -118,9 +74,6 @@ export const ContactPage = () => {
       setFullName('');
       setEmail('');
       setPhone('');
-      setCategory('');
-      setPropertyName('');
-      setLocation('');
       setMessage('');
       setErrors({});
       showToast(`Inquiry sent! Reference ID: ${created.id}`, 'success');
@@ -138,7 +91,6 @@ export const ContactPage = () => {
     setFullName('');
     setEmail('');
     setPhone('');
-    setLocation('');
     setMessage('');
     setErrors({});
   };
@@ -183,17 +135,25 @@ export const ContactPage = () => {
                 Corporate Headquarters
               </span>
               <h2 className="text-2xl font-bold font-heading mb-6">
-                Bengaluru Advisory Office
+                {CONTACT_INFO.locationLabel}
               </h2>
 
               <ul className="space-y-6 text-xs text-slate-200">
                 <li className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-[#C6A15B] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block text-white text-sm mb-1">Corporate Address</strong>
-                    <p className="leading-relaxed">
-                      Level 14, Sapphire Heights, MG Road / Outer Ring Road Corridor, Bengaluru, Karnataka 560001
-                    </p>
+                    <strong className="block text-white text-sm mb-1">Official Business Location</strong>
+                    <a
+                      href={CONTACT_INFO.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 leading-relaxed text-slate-200 hover:text-[#C6A15B] transition-colors group"
+                    >
+                      <span className="underline underline-offset-2">
+                        Get Directions on Google Maps
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-[#C6A15B]" />
+                    </a>
                   </div>
                 </li>
 
@@ -201,7 +161,21 @@ export const ContactPage = () => {
                   <Phone className="w-5 h-5 text-[#C6A15B] shrink-0 mt-0.5" />
                   <div>
                     <strong className="block text-white text-sm mb-1">Direct Advisory Helplines</strong>
-                    <p>+91 80 4920 7000 / +91 98800 12345</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <a
+                        href={CONTACT_INFO.primaryTel}
+                        className="hover:text-[#C6A15B] transition-colors"
+                      >
+                        {CONTACT_INFO.primaryPhoneDisplay}
+                      </a>
+                      <span className="text-slate-500">/</span>
+                      <a
+                        href={CONTACT_INFO.secondaryTel}
+                        className="hover:text-[#C6A15B] transition-colors"
+                      >
+                        {CONTACT_INFO.secondaryPhoneDisplay}
+                      </a>
+                    </div>
                   </div>
                 </li>
 
@@ -209,7 +183,12 @@ export const ContactPage = () => {
                   <Mail className="w-5 h-5 text-[#C6A15B] shrink-0 mt-0.5" />
                   <div>
                     <strong className="block text-white text-sm mb-1">Electronic Correspondence</strong>
-                    <p>enquiries@propertysapphire.com</p>
+                    <a
+                      href={`mailto:${CONTACT_INFO.email}`}
+                      className="hover:text-[#C6A15B] transition-colors"
+                    >
+                      {CONTACT_INFO.email}
+                    </a>
                   </div>
                 </li>
 
@@ -268,12 +247,15 @@ export const ContactPage = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        Email Address <span className="text-red-500">*</span>
+                        Email Address
                       </label>
                       <input
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (errors.email) setErrors((p) => ({ ...p, email: null }));
+                        }}
                         placeholder="name@company.com"
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                           errors.email
@@ -288,7 +270,7 @@ export const ContactPage = () => {
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        Contact Number (Indian Mobile) <span className="text-red-500">*</span>
+                        Mobile Number <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-xs font-bold text-slate-500 pointer-events-none">
@@ -297,8 +279,11 @@ export const ContactPage = () => {
                         <input
                           type="tel"
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="98800 12345"
+                          onChange={(e) => {
+                            setPhone(e.target.value);
+                            if (errors.phone) setErrors((p) => ({ ...p, phone: null }));
+                          }}
+                          placeholder="93530 82989"
                           maxLength={14}
                           className={`w-full pl-12 pr-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                             errors.phone
@@ -313,128 +298,10 @@ export const ContactPage = () => {
                     </div>
                   </div>
 
-                  {/* Preferred Property Category & Location */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        Property Category <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={category}
-                        onChange={(e) => {
-                          const nextCategory = e.target.value;
-                          setCategory(nextCategory);
-                          setPropertyName('');
-                          const nextLocations = getProjectCityNames(
-                            filterProjectsByCategory(projects, nextCategory),
-                          );
-                          if (
-                            location &&
-                            !nextLocations.includes(normalizeCityName(location))
-                          ) {
-                            setLocation('');
-                          }
-                          if (errors.category) setErrors((p) => ({ ...p, category: null }));
-                        }}
-                        disabled={isSubmitting || loadingOptions}
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold bg-white focus:outline-none cursor-pointer ${
-                          errors.category
-                            ? 'border-red-500 bg-red-50/50'
-                            : 'border-slate-200 focus:border-[#C6A15B]'
-                        }`}
-                      >
-                        <option value="">
-                          {loadingOptions ? 'Loading categories...' : 'Select a category...'}
-                        </option>
-                        {categories.map((cat) => (
-                          <option key={cat.id} value={cat.name}>
-                            {cat.name}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.category && (
-                        <p className="text-xs text-red-600 mt-1 font-medium">{errors.category}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        id="contact-location-label"
-                        htmlFor="contact-location"
-                        className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
-                      >
-                        Preferred Location <span className="text-red-500">*</span>
-                      </label>
-                      <ResponsiveDropdown
-                        id="contact-location"
-                        labelId="contact-location-label"
-                        value={location}
-                        options={availableLocations.map((city) => ({
-                          id: city,
-                          value: city,
-                          label: city,
-                        }))}
-                        placeholder={
-                          loadingOptions
-                            ? 'Loading locations...'
-                            : availableLocations.length
-                              ? 'Select a location...'
-                              : 'No locations available...'
-                        }
-                        disabled={
-                          isSubmitting ||
-                          loadingOptions ||
-                          availableLocations.length === 0
-                        }
-                        hasError={Boolean(errors.location)}
-                        onChange={(selectedLocation) => {
-                          setLocation(selectedLocation);
-                          setPropertyName('');
-                          if (errors.location) setErrors((p) => ({ ...p, location: null }));
-                        }}
-                      />
-                      {errors.location && (
-                        <p className="text-xs text-red-600 mt-1 font-medium">{errors.location}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Property Name */}
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      Property Name <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      value={propertyName}
-                      onChange={(e) => {
-                        setPropertyName(e.target.value);
-                        if (errors.propertyName) setErrors((p) => ({ ...p, propertyName: null }));
-                      }}
-                      disabled={isSubmitting || loadingOptions}
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold bg-white focus:outline-none cursor-pointer ${
-                        errors.propertyName
-                          ? 'border-red-500 bg-red-50/50'
-                          : 'border-slate-200 focus:border-[#C6A15B]'
-                      }`}
-                    >
-                      <option value="">
-                        {loadingOptions ? 'Loading properties...' : 'Select a property...'}
-                      </option>
-                      {matchingProjects.map((proj) => (
-                        <option key={proj.id} value={proj.name}>
-                          {proj.name}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.propertyName && (
-                      <p className="text-xs text-red-600 mt-1 font-medium">{errors.propertyName}</p>
-                    )}
-                  </div>
-
                   {/* Message */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      Message / Requirement Details
+                      Enquiry Message & Requirements
                     </label>
                     <textarea
                       rows={3}
@@ -521,15 +388,18 @@ export const ContactPage = () => {
                 {/* Details Summary */}
                 <div className="mb-6 max-w-sm mx-auto text-left bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-1.5 text-slate-700">
                   <div>
-                    <span className="font-bold text-[#102B50]">Phone:</span> {submittedLead.phone}
+                    <span className="font-bold text-[#102B50]">Applicant:</span>{' '}
+                    {submittedLead.fullName}
                   </div>
                   <div>
-                    <span className="font-bold text-[#102B50]">Email:</span> {submittedLead.email}
+                    <span className="font-bold text-[#102B50]">Mobile:</span> {submittedLead.phone}
                   </div>
-                  <div>
-                    <span className="font-bold text-[#102B50]">Interested In:</span>{' '}
-                    {submittedLead.interestedIn}
-                  </div>
+                  {submittedLead.email && (
+                    <div>
+                      <span className="font-bold text-[#102B50]">Email:</span>{' '}
+                      <span className="wrap-anywhere">{submittedLead.email}</span>
+                    </div>
+                  )}
                   <div>
                     <span className="font-bold text-[#102B50]">Timestamp:</span> {submittedLead.date}
                   </div>
@@ -538,7 +408,7 @@ export const ContactPage = () => {
                 {/* Action Buttons */}
                 <div className="space-y-3 max-w-sm mx-auto">
                   <a
-                    href={`https://wa.me/919880012345?text=${encodeURIComponent(
+                    href={`https://wa.me/${CONTACT_INFO.primaryWhatsapp}?text=${encodeURIComponent(
                       `Hello Property Sapphire team, I submitted an inquiry (Ref: ${submittedLead.id}). Please assist.`
                     )}`}
                     target="_blank"

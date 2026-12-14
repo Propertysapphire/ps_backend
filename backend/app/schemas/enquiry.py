@@ -28,11 +28,11 @@ def _strip_required(value: str, label: str) -> str:
 
 class EnquiryCreate(BaseModel):
     customer_name: str = Field(..., min_length=1, max_length=150)
-    email: str = Field(..., min_length=3, max_length=255)
+    email: str | None = Field(default=None, max_length=255)
     phone: str = Field(..., min_length=10, max_length=30)
-    property_category: str = Field(..., min_length=1, max_length=100)
-    preferred_location: str = Field(..., min_length=1, max_length=255)
-    property_name: str = Field(..., min_length=1, max_length=255)
+    property_category: str | None = Field(default=None, max_length=100)
+    preferred_location: str | None = Field(default=None, max_length=255)
+    property_name: str | None = Field(default=None, max_length=255)
     message: str | None = Field(default=None, max_length=2000)
 
     @field_validator("customer_name")
@@ -42,8 +42,12 @@ class EnquiryCreate(BaseModel):
 
     @field_validator("email")
     @classmethod
-    def validate_email(cls, value: str) -> str:
+    def validate_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         cleaned = value.strip().lower()
+        if not cleaned:
+            return None
         if not EMAIL_REGEX.match(cleaned):
             raise ValueError("Invalid email address format.")
         return cleaned
@@ -60,20 +64,13 @@ class EnquiryCreate(BaseModel):
             raise ValueError("Phone number must be a valid 10-digit Indian mobile number.")
         return digits
 
-    @field_validator("property_category")
+    @field_validator("property_category", "preferred_location", "property_name")
     @classmethod
-    def validate_property_category(cls, value: str) -> str:
-        return _strip_required(value, "Property category")
-
-    @field_validator("preferred_location")
-    @classmethod
-    def validate_preferred_location(cls, value: str) -> str:
-        return _strip_required(value, "Preferred location")
-
-    @field_validator("property_name")
-    @classmethod
-    def validate_property_name(cls, value: str) -> str:
-        return _strip_required(value, "Property name")
+    def validate_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
 
     @field_validator("message")
     @classmethod
@@ -103,7 +100,7 @@ class EnquiryOut(BaseModel):
 
     id: int
     customer_name: str
-    email: str
+    email: str | None = None
     phone: str
     property_category: str | None = None
     preferred_location: str | None = None

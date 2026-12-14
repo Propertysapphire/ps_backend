@@ -183,9 +183,16 @@ export function PropertyDetailModal({ projectId, onClose, onEdit }) {
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                         Full Description
                       </h3>
-                      <p className="mt-1 text-sm text-text-secondary whitespace-pre-line">
-                        {project.description}
-                      </p>
+                      {/<\/?[a-z][\s\S]*>/i.test(project.description) ? (
+                        <div
+                          className="ps-rich-text mt-1 text-sm text-text-secondary"
+                          dangerouslySetInnerHTML={{ __html: project.description }}
+                        />
+                      ) : (
+                        <p className="mt-1 text-sm text-text-secondary whitespace-pre-line">
+                          {project.description}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

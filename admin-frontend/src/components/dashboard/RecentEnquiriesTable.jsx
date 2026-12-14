@@ -85,7 +85,7 @@ export function RecentEnquiriesTable({
             <thead>
               <tr>
                 <th>Customer Name</th>
-                <th>Property</th>
+                <th>Email</th>
                 <th>Phone</th>
                 <th>Enquiry Status</th>
                 <th>Submitted Date</th>
@@ -98,7 +98,7 @@ export function RecentEnquiriesTable({
                     {enquiry.customer_name}
                   </td>
                   <td className="text-text-secondary whitespace-nowrap">
-                    {parseEnquiryFields(enquiry).propertyName}
+                    {enquiry.email || '—'}
                   </td>
                   <td className="font-mono text-xs text-text-primary whitespace-nowrap tabular-nums">
                     {enquiry.phone}

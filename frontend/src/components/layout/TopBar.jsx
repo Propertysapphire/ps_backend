@@ -1,5 +1,6 @@
 import React from 'react';
 import { Phone, Mail, ShieldCheck } from 'lucide-react';
+import { CONTACT_INFO } from '../../utils/contactInfo';
 
 export const TopBar = () => {
   return (
@@ -7,21 +8,31 @@ export const TopBar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
         {/* Contact Advisory */}
         <div className="flex items-center gap-6">
-          <a
-            href="tel:+918049207000"
-            className="flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
-          >
+          <div className="flex items-center gap-1.5 text-slate-300">
             <Phone className="w-3.5 h-3.5 text-[#C6A15B]" />
             <span>
-              Direct Advisory: <strong className="text-white">+91 80 4920 7000</strong>
+              Direct Advisory:{' '}
+              <a
+                href={CONTACT_INFO.primaryTel}
+                className="font-bold text-white hover:text-[#C6A15B] transition-colors"
+              >
+                {CONTACT_INFO.primaryPhoneDisplay}
+              </a>
+              <span className="text-slate-500 mx-1.5">/</span>
+              <a
+                href={CONTACT_INFO.secondaryTel}
+                className="font-bold text-white hover:text-[#C6A15B] transition-colors"
+              >
+                {CONTACT_INFO.secondaryPhoneDisplay}
+              </a>
             </span>
-          </a>
+          </div>
           <a
-            href="mailto:enquiries@propertysapphire.com"
+            href={`mailto:${CONTACT_INFO.email}`}
             className="flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
           >
             <Mail className="w-3.5 h-3.5 text-[#C6A15B]" />
-            <span>enquiries@propertysapphire.com</span>
+            <span>{CONTACT_INFO.email}</span>
           </a>
         </div>
 

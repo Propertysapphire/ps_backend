@@ -15,20 +15,19 @@ export const LeadProvider = ({ children }) => {
   );
 
   const addLead = useCallback(async (leadData) => {
-    const resolvedCategory = leadData.category || 'Flats';
-    const resolvedPropertyName =
-      (leadData.propertyName || '').trim() || 'General Portfolio Enquiry';
-    const resolvedLocation =
-      (leadData.location || '').trim() || 'Bengaluru Prime Destinations';
+    const trimmedEmail = (leadData.email || '').trim();
+    const trimmedCategory = (leadData.category || '').trim();
+    const trimmedLocation = (leadData.location || '').trim();
+    const trimmedPropertyName = (leadData.propertyName || '').trim();
     const trimmedMessage = (leadData.message || '').trim();
 
     const payload = {
       customer_name: (leadData.fullName || '').trim(),
-      email: (leadData.email || '').trim(),
+      email: trimmedEmail || null,
       phone: (leadData.phone || '').trim(),
-      property_category: resolvedCategory,
-      preferred_location: resolvedLocation,
-      property_name: resolvedPropertyName,
+      property_category: trimmedCategory || null,
+      preferred_location: trimmedLocation || null,
+      property_name: trimmedPropertyName || null,
       message: trimmedMessage || null,
     };
 

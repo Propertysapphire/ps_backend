@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.schemas.builder import BuilderSummary
 from app.schemas.category import CategoryOut
+from app.utils.html_sanitizer import sanitize_rich_html
 
 ALLOWED_PROJECT_STATUSES = {
     "Available",
@@ -95,6 +96,11 @@ class ProjectCreate(BaseModel):
     def validate_location(cls, value: str | None) -> str | None:
         return value.strip() if value is not None else None
 
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value: str | None) -> str | None:
+        return sanitize_rich_html(value)
+
     @field_validator("status")
     @classmethod
     def validate_status(cls, value: str) -> str:
@@ -128,6 +134,11 @@ class ProjectUpdate(BaseModel):
     @classmethod
     def validate_location(cls, value: str | None) -> str | None:
         return value.strip() if value is not None else None
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value: str | None) -> str | None:
+        return sanitize_rich_html(value)
 
     @field_validator("status")
     @classmethod

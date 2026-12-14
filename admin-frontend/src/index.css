@@ -43,6 +43,30 @@
   html,
   body {
     @apply min-h-full bg-bg text-text-primary font-body text-sm antialiased transition-colors duration-150;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  canvas,
+  iframe,
+  svg {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  li,
+  dd,
+  dt,
+  blockquote {
+    overflow-wrap: anywhere;
   }
 
   h1,
@@ -61,9 +85,21 @@
   }
 }
 
+@layer utilities {
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .flex-safe {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 @layer components {
   .ps-card {
-    @apply bg-surface border border-border rounded-md shadow-sm p-5 transition-colors duration-150;
+    @apply min-w-0 max-w-full bg-surface border border-border rounded-md shadow-sm p-5 transition-colors duration-150;
   }
 
   .ps-btn {
@@ -95,11 +131,11 @@
   }
 
   .ps-table th {
-    @apply py-3 px-4 bg-surface-secondary text-text-secondary text-xs font-semibold uppercase tracking-wider border-b border-border;
+    @apply py-3 px-4 bg-surface-secondary text-text-secondary text-xs font-semibold uppercase tracking-wider border-b border-border wrap-anywhere;
   }
 
   .ps-table td {
-    @apply py-3 px-4 text-text-primary border-b border-border;
+    @apply py-3 px-4 text-text-primary border-b border-border wrap-anywhere;
   }
 
   .ps-table tbody tr {
@@ -124,5 +160,56 @@
 
   .ps-badge-danger {
     @apply bg-danger-soft text-danger;
+  }
+
+  .ps-rich-text {
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+
+  .ps-rich-text h1 {
+    @apply text-xl font-bold font-heading text-text-primary mt-3 mb-1.5;
+  }
+
+  .ps-rich-text h2 {
+    @apply text-lg font-bold font-heading text-text-primary mt-2.5 mb-1.5;
+  }
+
+  .ps-rich-text h3,
+  .ps-rich-text h4 {
+    @apply text-base font-semibold font-heading text-text-primary mt-2 mb-1;
+  }
+
+  .ps-rich-text > *:first-child {
+    margin-top: 0;
+  }
+
+  .ps-rich-text p {
+    margin-bottom: 0.625rem;
+  }
+
+  .ps-rich-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ps-rich-text ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .ps-rich-text ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .ps-rich-text li {
+    margin-bottom: 0.2rem;
+  }
+
+  .ps-rich-text a {
+    color: var(--ps-primary);
+    text-decoration: underline;
   }
 }
