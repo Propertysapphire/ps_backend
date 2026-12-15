@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -22,6 +22,10 @@ import LuxuryDivider from '../components/common/LuxuryDivider';
 import RichTextContent from '../components/common/RichTextContent';
 import SeoHead from '../components/common/SeoHead';
 import { SEO_CONFIG } from '../utils/seoConfig';
+import {
+  buildBreadcrumbSchema,
+  buildPropertySchema,
+} from '../utils/structuredData';
 import StatusBadge from '../components/common/StatusBadge';
 import PropertyCard from '../components/cards/PropertyCard';
 import HomeLoanEmiCalculator from '../components/sections/HomeLoanEmiCalculator';
@@ -163,6 +167,39 @@ export const PropertyDetailPage = () => {
 
   const builderData = property?.builderObj || null;
 
+  const propertyStructuredData = useMemo(() => {
+    if (!property) return null;
+    const catName = property.category || 'Properties';
+    const bkt = matchCategoryBucket(property.category);
+    const catRoute =
+      bkt === 'villas'
+        ? '/villas'
+        : bkt === 'commercial'
+        ? '/commercial'
+        : bkt === 'plots'
+        ? '/plots'
+        : '/flats';
+    const canonical = property.slug
+      ? getPropertyDetailPath(property)
+      : location.pathname;
+    const locText =
+      property.location &&
+      property.city &&
+      !property.location.toLowerCase().includes(property.city.toLowerCase())
+        ? `${property.location}, ${property.city}`
+        : property.location || property.city || 'Bangalore';
+    const desc = `Explore ${property.name}${property.category ? ` (${property.category})` : ''} in ${locText}.`;
+
+    return [
+      buildPropertySchema(property, canonical, desc),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: catName, path: catRoute },
+        { name: property.name, path: canonical },
+      ]),
+    ].filter(Boolean);
+  }, [property, location.pathname]);
+
   if (loading) {
     return (
       <div className="min-h-[60vh] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
@@ -287,6 +324,7 @@ export const PropertyDetailPage = () => {
         image={images[0] || SEO_CONFIG.defaultImage}
         imageAlt={`${property.name} in ${locationText} - ${categoryName}`}
         type="website"
+        structuredData={propertyStructuredData}
       />
       {/* Top Luxury Banner */}
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-12 px-4 sm:px-6 lg:px-8">

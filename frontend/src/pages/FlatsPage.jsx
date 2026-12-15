@@ -3,6 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
+
+const FLATS_BREADCRUMB = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'Residential Flats', path: '/flats' },
+]);
 import PropertyFilters from '../components/common/PropertyFilters';
 import FlatCard from '../components/cards/FlatCard';
 import { useModalContext } from '../context/ModalContext';
@@ -76,6 +82,7 @@ export const FlatsPage = () => {
         title="Flats for Sale in Bangalore | Property Sapphire"
         description="Explore premium 2, 3 & 4 BHK flats and luxury apartments for sale in Bangalore with RERA verification, floor plans, and pricing on Property Sapphire."
         canonicalUrl="/flats"
+        structuredData={FLATS_BREADCRUMB}
       />
       {/* Header Banner */}
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">

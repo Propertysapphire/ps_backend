@@ -3,6 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
+
+const COMMERCIAL_BREADCRUMB = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'Commercial Spaces', path: '/commercial' },
+]);
 import PropertyFilters from '../components/common/PropertyFilters';
 import CommercialCard from '../components/cards/CommercialCard';
 import { useModalContext } from '../context/ModalContext';
@@ -72,6 +78,7 @@ export const CommercialPage = () => {
         title="Commercial Properties for Sale in Bangalore | Property Sapphire"
         description="Browse Grade-A commercial office spaces, retail hubs, and corporate investments in Bangalore with Property Sapphire."
         canonicalUrl="/commercial"
+        structuredData={COMMERCIAL_BREADCRUMB}
       />
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">

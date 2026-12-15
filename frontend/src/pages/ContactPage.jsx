@@ -13,6 +13,12 @@ import {
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
+
+const CONTACT_BREADCRUMB = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'Contact Us', path: '/contact' },
+]);
 import { CONTACT_INFO } from '../utils/contactInfo';
 import { useLeadContext } from '../context/LeadContext';
 import { useToast } from '../context/ToastContext';
@@ -102,6 +108,7 @@ export const ContactPage = () => {
         title="Contact Property Sapphire | Find Your Dream Property"
         description="Contact Property Sapphire advisors for site visits, floor plans, pricing dossiers, and personalized real estate guidance."
         canonicalUrl="/contact"
+        structuredData={CONTACT_BREADCRUMB}
       />
       {/* ======================================================== */}
       {/* 1. TOP HEADER BANNER                                     */}

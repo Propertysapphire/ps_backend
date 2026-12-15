@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
 import PropertyFilters from '../components/common/PropertyFilters';
 import PropertyCard from '../components/cards/PropertyCard';
 import { fetchCategories, fetchProjects } from '../services/api';
@@ -123,6 +124,14 @@ export const CategoryPage = () => {
     ? 'The requested property category could not be found on Property Sapphire.'
     : `Explore verified ${title.toLowerCase()} properties with Property Sapphire. Compare locations, pricing, amenities, and schedule a private site visit.`;
 
+  const categoryBreadcrumb = useMemo(() => {
+    if (isMissingCategory || !categorySlug) return null;
+    return buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: title, path: `/category/${encodeURIComponent(categorySlug)}` },
+    ]);
+  }, [isMissingCategory, categorySlug, title]);
+
   return (
     <div className="bg-white min-h-screen">
       <SeoHead
@@ -130,6 +139,7 @@ export const CategoryPage = () => {
         description={seoDescription}
         canonicalUrl={categorySlug ? `/category/${encodeURIComponent(categorySlug)}` : '/'}
         robots={isMissingCategory ? 'noindex, nofollow' : undefined}
+        structuredData={categoryBreadcrumb}
       />
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">

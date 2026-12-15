@@ -48,6 +48,30 @@ function upsertCanonicalLink(href) {
   }
 }
 
+function syncJsonLdScripts(structuredData) {
+  if (typeof document === 'undefined') return;
+  document.head
+    .querySelectorAll('script[type="application/ld+json"][data-seo-jsonld="true"]')
+    .forEach((node) => node.remove());
+
+  if (!structuredData) return;
+
+  const items = (Array.isArray(structuredData) ? structuredData : [structuredData]).filter(
+    Boolean,
+  );
+
+  for (const item of items) {
+    const script = document.createElement('script');
+    script.setAttribute('type', 'application/ld+json');
+    script.setAttribute('data-seo-jsonld', 'true');
+    script.textContent = JSON.stringify(item)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026');
+    document.head.appendChild(script);
+  }
+}
+
 export const SeoHead = ({
   title,
   description,
@@ -56,6 +80,7 @@ export const SeoHead = ({
   imageAlt,
   robots,
   type = 'website',
+  structuredData = null,
 }) => {
   const resolvedTitle = title || SEO_CONFIG.defaultTitle;
   const resolvedDescription = description || SEO_CONFIG.defaultDescription;
@@ -91,6 +116,15 @@ export const SeoHead = ({
     upsertMetaTag('name', 'twitter:title', resolvedTitle);
     upsertMetaTag('name', 'twitter:description', resolvedDescription);
     upsertMetaTag('name', 'twitter:image', resolvedImage);
+
+    // JSON-LD Structured Data
+    syncJsonLdScripts(structuredData);
+
+    return () => {
+      document.head
+        .querySelectorAll('script[type="application/ld+json"][data-seo-jsonld="true"]')
+        .forEach((node) => node.remove());
+    };
   }, [
     resolvedTitle,
     resolvedDescription,
@@ -99,6 +133,7 @@ export const SeoHead = ({
     resolvedImage,
     resolvedImageAlt,
     type,
+    structuredData,
   ]);
 
   return null;

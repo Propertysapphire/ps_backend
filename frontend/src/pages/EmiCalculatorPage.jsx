@@ -3,6 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Calculator } from 'lucide-react';
 import HomeLoanEmiCalculator from '../components/sections/HomeLoanEmiCalculator';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
+
+const EMI_BREADCRUMB = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'Home Loan EMI Calculator', path: '/emi-calculator' },
+]);
 
 export const EmiCalculatorPage = () => {
   return (
@@ -11,6 +17,7 @@ export const EmiCalculatorPage = () => {
         title="Home Loan EMI Calculator | Property Sapphire"
         description="Calculate your monthly home loan EMI, total interest outgo, and principal breakdown with the Property Sapphire Home Loan EMI Calculator."
         canonicalUrl="/emi-calculator"
+        structuredData={EMI_BREADCRUMB}
       />
       {/* Top Breadcrumb Bar */}
       <div className="bg-[#0A1D36] text-white py-10 border-b border-[#C6A15B]/30">

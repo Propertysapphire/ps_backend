@@ -3,6 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
+
+const VILLAS_BREADCRUMB = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'Luxury Villas', path: '/villas' },
+]);
 import PropertyFilters from '../components/common/PropertyFilters';
 import VillaCard from '../components/cards/VillaCard';
 import { useModalContext } from '../context/ModalContext';
@@ -72,6 +78,7 @@ export const VillasPage = () => {
         title="Luxury Villas for Sale in Bangalore | Property Sapphire"
         description="Discover gated luxury villas and independent residences for sale in Bangalore. Compare layouts, amenities, and pricing with Property Sapphire."
         canonicalUrl="/villas"
+        structuredData={VILLAS_BREADCRUMB}
       />
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">

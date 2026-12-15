@@ -15,6 +15,12 @@ import {
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
+import { buildBreadcrumbSchema } from '../utils/structuredData';
+
+const ABOUT_BREADCRUMB = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'About Us', path: '/about' },
+]);
 import { useModalContext } from '../context/ModalContext';
 
 export const AboutPage = () => {
@@ -88,6 +94,7 @@ export const AboutPage = () => {
         title="About Property Sapphire | Real Estate in Bangalore"
         description="Learn about Property Sapphire, a trusted real estate advisory in Bangalore offering RERA-verified flats, villas, commercial spaces, and residential plots."
         canonicalUrl="/about"
+        structuredData={ABOUT_BREADCRUMB}
       />
       {/* ======================================================== */}
       {/* 1. HERO HEADER                                           */}
