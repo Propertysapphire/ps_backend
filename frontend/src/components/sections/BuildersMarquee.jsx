@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { fetchBuilders } from '../../services/api';
+import { useInViewTrigger } from '../../hooks/useInViewTrigger';
 
 export const BuildersMarquee = () => {
   const [builders, setBuilders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { ref: sectionRef, hasEntered } = useInViewTrigger('250px 0px');
 
   useEffect(() => {
+    if (!hasEntered) return undefined;
+
     const controller = new AbortController();
     fetchBuilders({ status: true, limit: 100 }, { signal: controller.signal })
       .then((res) => {
@@ -22,11 +26,11 @@ export const BuildersMarquee = () => {
         }
       });
     return () => controller.abort();
-  }, []);
+  }, [hasEntered]);
 
   if (loading) {
     return (
-      <section className="py-12 bg-slate-50 border-y border-slate-200/80">
+      <section ref={sectionRef} className="py-12 bg-slate-50 border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-4 overflow-hidden">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-16 w-56 rounded-xl bg-slate-200/70 animate-pulse shrink-0" />

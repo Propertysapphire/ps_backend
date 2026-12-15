@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
 from app.schemas.category import (
     CategoryCreate,
@@ -22,7 +23,9 @@ def create_category_endpoint(
     db: Session = Depends(get_db),
 ) -> CategoryOut:
     """Create a new real-estate category."""
-    return category_service.create_category(db=db, payload=payload)
+    created = category_service.create_category(db=db, payload=payload)
+    public_cache.invalidate_prefixes("categories:", "projects:")
+    return created
 
 
 @router.get("", response_model=CategoryListResponse)
@@ -37,12 +40,23 @@ def list_categories_endpoint(
     db: Session = Depends(get_db),
 ) -> CategoryListResponse:
     """List categories with pagination, optional status filtering, and total count."""
-    return category_service.get_categories(
-        db=db,
+    cache_key = make_cache_key(
+        "categories",
         skip=skip,
         limit=limit,
-        status_filter=status_filter,
+        status=status_filter,
     )
+
+    def _load() -> CategoryListResponse:
+        result = category_service.get_categories(
+            db=db,
+            skip=skip,
+            limit=limit,
+            status_filter=status_filter,
+        )
+        return CategoryListResponse.model_validate(result)
+
+    return public_cache.get_or_load(cache_key, _load)
 
 
 @router.get("/{category_id}", response_model=CategoryOut)
@@ -61,7 +75,9 @@ def update_category_endpoint(
     db: Session = Depends(get_db),
 ) -> CategoryOut:
     """Update a category's name and/or status."""
-    return category_service.update_category(db=db, category_id=category_id, payload=payload)
+    updated = category_service.update_category(db=db, category_id=category_id, payload=payload)
+    public_cache.invalidate_prefixes("categories:", "projects:")
+    return updated
 
 
 @router.delete("/{category_id}", response_model=CategoryDeleteResponse)
@@ -71,6 +87,7 @@ def delete_category_endpoint(
 ) -> CategoryDeleteResponse:
     """Delete a category if it has no associated projects."""
     deleted_id = category_service.delete_category(db=db, category_id=category_id)
+    public_cache.invalidate_prefixes("categories:", "projects:")
     return CategoryDeleteResponse(
         success=True,
         message="Category deleted successfully",

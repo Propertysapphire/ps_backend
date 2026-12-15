@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import LuxuryDivider from '../common/LuxuryDivider';
 import { fetchTestimonials } from '../../services/api';
+import { useInViewTrigger } from '../../hooks/useInViewTrigger';
 
 const DEMO_TESTIMONIALS = [
   {
@@ -92,8 +93,11 @@ export const TestimonialsSection = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { ref: sectionRef, hasEntered } = useInViewTrigger('250px 0px');
 
   useEffect(() => {
+    if (!hasEntered) return undefined;
+
     const controller = new AbortController();
     fetchTestimonials({ status: true, limit: 20 }, { signal: controller.signal })
       .then((res) => {
@@ -118,7 +122,7 @@ export const TestimonialsSection = () => {
         }
       });
     return () => controller.abort();
-  }, []);
+  }, [hasEntered]);
 
   // 6-second auto-slide interval
   useEffect(() => {
@@ -133,7 +137,7 @@ export const TestimonialsSection = () => {
 
   if (loading) {
     return (
-      <section className="py-20 bg-slate-50 border-t border-slate-200/80">
+      <section ref={sectionRef} className="py-20 bg-slate-50 border-t border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-64 rounded-2xl bg-slate-200/70 animate-pulse" />
         </div>

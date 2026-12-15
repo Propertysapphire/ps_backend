@@ -13,7 +13,9 @@ export const CONTACT_INFO = {
   secondaryTel: 'tel:+918892670530',
   secondaryWhatsapp: '918892670530',
 
-  email: 'enquiries@propertysapphire.com',
+  email: 'enquiry@propertysapphire.com',
   googleMapsUrl: 'https://maps.app.goo.gl/KfiVA6tzTuc2PTcE9?g_st=aw',
   locationLabel: 'Property Sapphire Advisory Office',
+  instagramUrl: 'https://www.instagram.com/propertysapphire?cnvx=MWx4OGl5YnJtdnZ2MQ==',
+  facebookUrl: 'https://www.facebook.com/share/1E3W1F1KqG/',
 };

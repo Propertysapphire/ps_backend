@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
 from app.schemas.builder import (
     BuilderCreate,
@@ -21,7 +22,9 @@ def create_builder_endpoint(
     payload: BuilderCreate,
     db: Session = Depends(get_db),
 ) -> BuilderOut:
-    return builder_service.create_builder(db=db, payload=payload)
+    created = builder_service.create_builder(db=db, payload=payload)
+    public_cache.invalidate_prefixes("builders:", "projects:")
+    return created
 
 
 @router.get("", response_model=BuilderListResponse)
@@ -32,13 +35,25 @@ def list_builders_endpoint(
     search: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> BuilderListResponse:
-    return builder_service.get_builders(
-        db=db,
+    cache_key = make_cache_key(
+        "builders",
         skip=skip,
         limit=limit,
-        status_filter=status_filter,
-        search=search,
+        status=status_filter,
+        search=search.strip().lower() if search else None,
     )
+
+    def _load() -> BuilderListResponse:
+        result = builder_service.get_builders(
+            db=db,
+            skip=skip,
+            limit=limit,
+            status_filter=status_filter,
+            search=search,
+        )
+        return BuilderListResponse.model_validate(result)
+
+    return public_cache.get_or_load(cache_key, _load)
 
 
 @router.get("/{builder_id}", response_model=BuilderOut)
@@ -55,7 +70,9 @@ def update_builder_endpoint(
     payload: BuilderUpdate,
     db: Session = Depends(get_db),
 ) -> BuilderOut:
-    return builder_service.update_builder(db=db, builder_id=builder_id, payload=payload)
+    updated = builder_service.update_builder(db=db, builder_id=builder_id, payload=payload)
+    public_cache.invalidate_prefixes("builders:", "projects:")
+    return updated
 
 
 @router.delete("/{builder_id}", response_model=BuilderDeleteResponse)
@@ -64,6 +81,7 @@ def delete_builder_endpoint(
     db: Session = Depends(get_db),
 ) -> BuilderDeleteResponse:
     deleted_id = builder_service.delete_builder(db=db, builder_id=builder_id)
+    public_cache.invalidate_prefixes("builders:", "projects:")
     return BuilderDeleteResponse(
         success=True,
         message="Builder deleted successfully",

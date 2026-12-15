@@ -35,7 +35,7 @@ export const Footer = () => {
             <div className="flex items-center gap-3">
               {/* Instagram */}
               <a
-                href="https://instagram.com"
+                href={CONTACT_INFO.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#C6A15B] hover:text-[#102B50] text-slate-300 flex items-center justify-center transition-all"
@@ -48,7 +48,7 @@ export const Footer = () => {
 
               {/* Facebook */}
               <a
-                href="https://facebook.com"
+                href={CONTACT_INFO.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#C6A15B] hover:text-[#102B50] text-slate-300 flex items-center justify-center transition-all"

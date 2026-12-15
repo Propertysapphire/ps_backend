@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
@@ -27,29 +27,44 @@ import PropertyCard from '../components/cards/PropertyCard';
 import { useModalContext } from '../context/ModalContext';
 import { fetchProjects } from '../services/api';
 import { mapProjectToFrontend, matchCategoryBucket } from '../services/propertyMapper';
+import {
+  readCachedHomeProjects,
+  writeCachedHomeProjects,
+} from '../utils/homeProjectsCache';
 
 export const HomePage = () => {
   const { openEnquiryModal } = useModalContext();
 
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialCachedItems] = useState(() => readCachedHomeProjects());
+  const [projects, setProjects] = useState(() =>
+    (initialCachedItems || []).map(mapProjectToFrontend).filter(Boolean),
+  );
+  const [loading, setLoading] = useState(() => !initialCachedItems);
   const [error, setError] = useState(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const hasVisibleProjectsRef = useRef(Boolean(initialCachedItems?.length));
 
   useEffect(() => {
     const controller = new AbortController();
     fetchProjects({ limit: 36, sortBy: 'newest' }, { signal: controller.signal })
       .then((res) => {
-        if (!controller.signal.aborted) {
-          setProjects((res?.items || []).map(mapProjectToFrontend).filter(Boolean));
-          setLoading(false);
+        if (controller.signal.aborted) return;
+        const rawItems = Array.isArray(res?.items) ? res.items : [];
+        if (rawItems.length > 0) {
+          writeCachedHomeProjects(rawItems);
         }
+        const mapped = rawItems.map(mapProjectToFrontend).filter(Boolean);
+        setProjects(mapped);
+        hasVisibleProjectsRef.current = mapped.length > 0;
+        setError(null);
+        setLoading(false);
       })
       .catch((err) => {
-        if (!controller.signal.aborted) {
+        if (controller.signal.aborted) return;
+        if (!hasVisibleProjectsRef.current) {
           setError(err?.message || 'Unable to load properties.');
-          setLoading(false);
         }
+        setLoading(false);
       });
     return () => controller.abort();
   }, [refreshTick]);
@@ -115,7 +130,14 @@ export const HomePage = () => {
         {/* High-Resolution Luxury Architectural Background Image */}
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85"
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80"
+            srcSet="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=768&q=75 768w, https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80 1200w, https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80 1600w"
+            sizes="100vw"
+            width={1600}
+            height={900}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             alt="Property Sapphire Luxury Architecture"
             className="w-full h-full object-cover object-center transform scale-105 filter brightness-90"
           />

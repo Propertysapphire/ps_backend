@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
 from app.schemas.project import (
     ProjectCreate,
@@ -25,7 +26,9 @@ def create_project_endpoint(
     db: Session = Depends(get_db),
 ) -> ProjectOut:
     """Create a new real estate project with dynamic details."""
-    return project_service.create_project(db=db, payload=payload)
+    created = project_service.create_project(db=db, payload=payload)
+    public_cache.invalidate_prefixes("projects:")
+    return created
 
 
 @router.get("", response_model=ProjectListResponse)
@@ -48,21 +51,41 @@ def list_projects_endpoint(
     db: Session = Depends(get_db),
 ) -> ProjectListResponse:
     """List projects with filtering, search, sorting, and pagination."""
-    return project_service.get_projects(
-        db=db,
+    cache_key = make_cache_key(
+        "projects",
         skip=skip,
         limit=limit,
         category_id=category_id,
         builder_id=builder_id,
-        location=location,
-        city=city,
-        min_price=min_price,
-        max_price=max_price,
-        status_filter=status_filter,
+        location=location.strip().lower() if location else None,
+        city=city.strip().lower() if city else None,
+        min_price=str(min_price) if min_price is not None else None,
+        max_price=str(max_price) if max_price is not None else None,
+        status=status_filter.strip().lower() if status_filter else None,
         is_featured=is_featured,
-        search=search,
+        search=search.strip().lower() if search else None,
         sort_by=sort_by,
     )
+
+    def _load() -> ProjectListResponse:
+        result = project_service.get_projects(
+            db=db,
+            skip=skip,
+            limit=limit,
+            category_id=category_id,
+            builder_id=builder_id,
+            location=location,
+            city=city,
+            min_price=min_price,
+            max_price=max_price,
+            status_filter=status_filter,
+            is_featured=is_featured,
+            search=search,
+            sort_by=sort_by,
+        )
+        return ProjectListResponse.model_validate(result)
+
+    return public_cache.get_or_load(cache_key, _load)
 
 
 @router.get("/slug/{slug}", response_model=ProjectOut)
@@ -90,7 +113,9 @@ def update_project_endpoint(
     db: Session = Depends(get_db),
 ) -> ProjectOut:
     """Update a project's fields and/or details."""
-    return project_service.update_project(db=db, project_id=project_id, payload=payload)
+    updated = project_service.update_project(db=db, project_id=project_id, payload=payload)
+    public_cache.invalidate_prefixes("projects:")
+    return updated
 
 
 @router.delete("/{project_id}", response_model=ProjectDeleteResponse)
@@ -100,6 +125,7 @@ async def delete_project_endpoint(
 ) -> ProjectDeleteResponse:
     """Delete a project, its database relations, and its Cloudinary assets."""
     result = await project_service.delete_project(db=db, project_id=project_id)
+    public_cache.invalidate_prefixes("projects:")
     failed = result["cloudinary_cleanup"]["failed"]
     message = (
         "Project deleted; some Cloudinary assets failed cleanup and require retry."

@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.orm import Session
 
+from app.core.cache import public_cache
 from app.core.database import get_db
 from app.schemas.project import (
     ProjectImageDeleteResponse,
@@ -29,6 +30,7 @@ async def add_project_gallery_images(
         project_id=project_id,
         files=files,
     )
+    public_cache.invalidate_prefixes("projects:")
     records = [ProjectImageOut.model_validate(item) for item in result["records"]]
     failed_items = result["failed"] or None
     message = "Gallery images uploaded successfully"
@@ -64,6 +66,7 @@ async def delete_project_gallery_image(
         project_id=project_id,
         image_id=image_id,
     )
+    public_cache.invalidate_prefixes("projects:")
     cleanup = result["cloudinary_cleanup"]
     message = (
         "Gallery image deleted; Cloudinary cleanup failed and requires retry."
@@ -86,12 +89,14 @@ def update_project_image_order(
     db: Session = Depends(get_db),
 ) -> ProjectImageOut:
     """Update the display order of a gallery image."""
-    return project_image_service.update_image_order(
+    updated = project_image_service.update_image_order(
         db=db,
         project_id=project_id,
         image_id=image_id,
         display_order=payload.display_order,
     )
+    public_cache.invalidate_prefixes("projects:")
+    return updated
 
 
 @router.put("/{project_id}/main-image", response_model=ProjectOut)
@@ -101,8 +106,10 @@ def set_project_main_image(
     db: Session = Depends(get_db),
 ) -> ProjectOut:
     """Set the project's main image from an existing gallery image or Cloudinary upload."""
-    return project_image_service.set_main_image(
+    updated = project_image_service.set_main_image(
         db=db,
         project_id=project_id,
         payload=payload,
     )
+    public_cache.invalidate_prefixes("projects:")
+    return updated
