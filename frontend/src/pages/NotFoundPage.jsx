@@ -2,10 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, Home, ArrowLeft, Building2, PhoneCall } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 
 export const NotFoundPage = () => {
   return (
     <div className="min-h-[75vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#F5F7FA]">
+      <SeoHead
+        title="Page Not Found | Property Sapphire"
+        description="The requested page could not be found on Property Sapphire."
+        robots="noindex, nofollow"
+      />
       <div className="max-w-2xl w-full text-center bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-xl">
         {/* Decorative Badge */}
         <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#102B50] to-[#174A85] text-[#C6A15B] flex items-center justify-center mx-auto mb-6 shadow-md border border-white/20">

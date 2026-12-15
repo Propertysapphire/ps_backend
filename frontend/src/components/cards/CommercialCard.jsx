@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import { MapPin, Sparkles } from 'lucide-react';
 import PropertyCarousel from '../common/PropertyCarousel';
 import { useModalContext } from '../../context/ModalContext';
+import { getPropertyDetailPath } from '../../services/propertyMapper';
 
 export const CommercialCard = ({ commercial, className = '' }) => {
   const { openEnquiryModal } = useModalContext();
 
   if (!commercial) return null;
+
+  const detailPath = getPropertyDetailPath(commercial);
 
   const hasAvailableArea = Boolean(commercial.availableArea?.trim());
   const hasParking = Boolean(commercial.parking?.trim());
@@ -21,6 +24,8 @@ export const CommercialCard = ({ commercial, className = '' }) => {
         projectName={commercial.name}
         projectId={commercial.numericId}
         imageCount={commercial.imageCount}
+        location={commercial.location}
+        category={commercial.category}
       />
 
       <div className="p-6 flex-1 min-w-0 flex flex-col justify-between">
@@ -34,7 +39,7 @@ export const CommercialCard = ({ commercial, className = '' }) => {
             </span>
           </div>
 
-          <Link to={`/properties/${commercial.id}`} className="block">
+          <Link to={detailPath} className="block">
             <h3 className="text-xl font-bold text-[#102B50] group-hover:text-[#174A85] transition-colors mb-1.5 font-heading">
               {commercial.name}
             </h3>
@@ -99,7 +104,7 @@ export const CommercialCard = ({ commercial, className = '' }) => {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              to={`/properties/${commercial.id}`}
+              to={detailPath}
               className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors whitespace-nowrap"
             >
               View Details

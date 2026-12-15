@@ -4,11 +4,14 @@ import { MapPin, Sparkles } from 'lucide-react';
 import PropertyCarousel from '../common/PropertyCarousel';
 import StatusBadge from '../common/StatusBadge';
 import { useModalContext } from '../../context/ModalContext';
+import { getPropertyDetailPath } from '../../services/propertyMapper';
 
 export const PlotCard = ({ plot, className = '' }) => {
   const { openEnquiryModal } = useModalContext();
 
   if (!plot) return null;
+
+  const detailPath = getPropertyDetailPath(plot);
 
   const hasAvailableSizes = Boolean(plot.availableSizes?.trim());
   const hasApprovals = Boolean(plot.approvals?.trim());
@@ -22,6 +25,8 @@ export const PlotCard = ({ plot, className = '' }) => {
         projectName={plot.name}
         projectId={plot.numericId}
         imageCount={plot.imageCount}
+        location={plot.location}
+        category={plot.category}
       />
 
       <div className="p-6 flex-1 min-w-0 flex flex-col justify-between">
@@ -33,7 +38,7 @@ export const PlotCard = ({ plot, className = '' }) => {
             <StatusBadge status={plot.status} statusType={plot.statusType} />
           </div>
 
-          <Link to={`/properties/${plot.id}`} className="block">
+          <Link to={detailPath} className="block">
             <h3 className="text-xl font-bold text-[#102B50] group-hover:text-[#174A85] transition-colors mb-1.5 font-heading">
               {plot.name}
             </h3>
@@ -100,7 +105,7 @@ export const PlotCard = ({ plot, className = '' }) => {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              to={`/properties/${plot.id}`}
+              to={detailPath}
               className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors whitespace-nowrap"
             >
               View Details

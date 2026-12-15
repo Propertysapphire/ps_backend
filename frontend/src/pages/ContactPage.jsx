@@ -12,6 +12,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 import { CONTACT_INFO } from '../utils/contactInfo';
 import { useLeadContext } from '../context/LeadContext';
 import { useToast } from '../context/ToastContext';
@@ -97,6 +98,11 @@ export const ContactPage = () => {
 
   return (
     <div className="bg-[#F5F7FA] min-h-screen pb-20">
+      <SeoHead
+        title="Contact Property Sapphire | Find Your Dream Property"
+        description="Contact Property Sapphire advisors for site visits, floor plans, pricing dossiers, and personalized real estate guidance."
+        canonicalUrl="/contact"
+      />
       {/* ======================================================== */}
       {/* 1. TOP HEADER BANNER                                     */}
       {/* ======================================================== */}

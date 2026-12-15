@@ -12,6 +12,8 @@ export const PropertyCarousel = ({
   projectName = 'Property',
   projectId = null,
   imageCount = null,
+  location = '',
+  category = '',
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedIndices, setLoadedIndices] = useState(() => new Set([0]));
@@ -150,7 +152,7 @@ export const PropertyCarousel = ({
           <img
             key={idx}
             src={getThumbnailImageUrl(imgUrl, 800, 600)}
-            alt={`${projectName} - Photo ${idx + 1}`}
+            alt={`${projectName}${category ? ` ${category}` : ''}${location ? ` in ${location}` : ''} - Photo ${idx + 1}`}
             loading="lazy"
             decoding="async"
             draggable={false}

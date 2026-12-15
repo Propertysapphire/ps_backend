@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 import { useModalContext } from '../context/ModalContext';
 
 export const AboutPage = () => {
@@ -83,6 +84,11 @@ export const AboutPage = () => {
 
   return (
     <div className="bg-white min-h-screen">
+      <SeoHead
+        title="About Property Sapphire | Real Estate in Bangalore"
+        description="Learn about Property Sapphire, a trusted real estate advisory in Bangalore offering RERA-verified flats, villas, commercial spaces, and residential plots."
+        canonicalUrl="/about"
+      />
       {/* ======================================================== */}
       {/* 1. HERO HEADER                                           */}
       {/* ======================================================== */}

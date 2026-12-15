@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 import PropertyFilters from '../components/common/PropertyFilters';
 import FlatCard from '../components/cards/FlatCard';
 import { useModalContext } from '../context/ModalContext';
@@ -71,6 +72,11 @@ export const FlatsPage = () => {
 
   return (
     <div className="bg-white min-h-screen">
+      <SeoHead
+        title="Flats for Sale in Bangalore | Property Sapphire"
+        description="Explore premium 2, 3 & 4 BHK flats and luxury apartments for sale in Bangalore with RERA verification, floor plans, and pricing on Property Sapphire."
+        canonicalUrl="/flats"
+      />
       {/* Header Banner */}
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">

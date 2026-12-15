@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://property-sapphire-backend.onrender.com/sitemap.xml"
+    },
+    {
+      "source": "/sitemap-:page.xml",
+      "destination": "https://property-sapphire-backend.onrender.com/sitemap-:page.xml"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

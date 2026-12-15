@@ -173,6 +173,17 @@ export function mapProjectToFrontend(project) {
   };
 }
 
+export function getPropertyDetailPath(property) {
+  const rawSlug =
+    typeof property?.slug === 'string' ? property.slug.trim() : '';
+  const fallbackId =
+    property?.id !== undefined && property?.id !== null
+      ? String(property.id).trim()
+      : '';
+  const identifier = rawSlug || fallbackId;
+  return identifier ? `/properties/${encodeURIComponent(identifier)}` : '/';
+}
+
 export function matchCategoryBucket(categoryName = '') {
   const lower = categoryName.trim().toLowerCase();
   if (lower.includes('villa')) return 'villas';

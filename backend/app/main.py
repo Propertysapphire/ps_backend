@@ -13,6 +13,7 @@ from app.routers.dashboard import router as dashboard_router
 from app.routers.enquiry import router as enquiry_router
 from app.routers.project import router as project_router
 from app.routers.project_image import router as project_image_router
+from app.routers.sitemap import router as sitemap_router
 from app.routers.testimonial import router as testimonial_router
 from app.routers.upload import router as upload_router
 
@@ -67,6 +68,7 @@ app.include_router(project_image_router)
 app.include_router(enquiry_router)
 app.include_router(testimonial_router)
 app.include_router(dashboard_router)
+app.include_router(sitemap_router)
 
 
 @app.get("/")

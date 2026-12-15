@@ -4,11 +4,14 @@ import { MapPin, Sparkles } from 'lucide-react';
 import PropertyCarousel from '../common/PropertyCarousel';
 import StatusBadge from '../common/StatusBadge';
 import { useModalContext } from '../../context/ModalContext';
+import { getPropertyDetailPath } from '../../services/propertyMapper';
 
 export const FlatCard = ({ flat, className = '' }) => {
   const { openEnquiryModal } = useModalContext();
 
   if (!flat) return null;
+
+  const detailPath = getPropertyDetailPath(flat);
 
   return (
     <div
@@ -20,6 +23,8 @@ export const FlatCard = ({ flat, className = '' }) => {
         projectName={flat.name}
         projectId={flat.numericId}
         imageCount={flat.imageCount}
+        location={flat.location}
+        category={flat.category}
       />
 
       {/* Card Body */}
@@ -34,7 +39,7 @@ export const FlatCard = ({ flat, className = '' }) => {
           </div>
 
           {/* Project Title with Link */}
-          <Link to={`/properties/${flat.id}`} className="block">
+          <Link to={detailPath} className="block">
             <h3 className="text-xl font-bold text-[#102B50] group-hover:text-[#174A85] transition-colors mb-1.5 font-heading">
               {flat.name}
             </h3>
@@ -102,7 +107,7 @@ export const FlatCard = ({ flat, className = '' }) => {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              to={`/properties/${flat.id}`}
+              to={detailPath}
               className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors whitespace-nowrap"
             >
               View Details

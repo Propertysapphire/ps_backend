@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 import PropertyFilters from '../components/common/PropertyFilters';
 import PlotCard from '../components/cards/PlotCard';
 import { useModalContext } from '../context/ModalContext';
@@ -67,6 +68,11 @@ export const PlotsPage = () => {
 
   return (
     <div className="bg-[#F5F7FA] min-h-screen">
+      <SeoHead
+        title="Residential Plots for Sale in Bangalore | Property Sapphire"
+        description="Find RERA-approved residential plots and gated plotted developments in Bangalore with clear titles and modern infrastructure on Property Sapphire."
+        canonicalUrl="/plots"
+      />
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 text-xs text-slate-300 mb-4">

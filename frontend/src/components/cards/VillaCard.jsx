@@ -4,11 +4,14 @@ import { MapPin, Sparkles } from 'lucide-react';
 import PropertyCarousel from '../common/PropertyCarousel';
 import StatusBadge from '../common/StatusBadge';
 import { useModalContext } from '../../context/ModalContext';
+import { getPropertyDetailPath } from '../../services/propertyMapper';
 
 export const VillaCard = ({ villa, className = '' }) => {
   const { openEnquiryModal } = useModalContext();
 
   if (!villa) return null;
+
+  const detailPath = getPropertyDetailPath(villa);
 
   const hasPlotArea = Boolean(villa.plotArea?.trim());
   const hasBuiltUpArea = Boolean(villa.builtUpArea?.trim());
@@ -22,6 +25,8 @@ export const VillaCard = ({ villa, className = '' }) => {
         projectName={villa.name}
         projectId={villa.numericId}
         imageCount={villa.imageCount}
+        location={villa.location}
+        category={villa.category}
       />
 
       <div className="p-6 flex-1 min-w-0 flex flex-col justify-between">
@@ -33,7 +38,7 @@ export const VillaCard = ({ villa, className = '' }) => {
             <StatusBadge status={villa.status} statusType={villa.statusType} />
           </div>
 
-          <Link to={`/properties/${villa.id}`} className="block">
+          <Link to={detailPath} className="block">
             <h3 className="text-xl font-bold text-[#102B50] group-hover:text-[#174A85] transition-colors mb-1.5 font-heading">
               {villa.name}
             </h3>
@@ -117,7 +122,7 @@ export const VillaCard = ({ villa, className = '' }) => {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              to={`/properties/${villa.id}`}
+              to={detailPath}
               className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors whitespace-nowrap"
             >
               View Details

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Layers, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 import PropertyFilters from '../components/common/PropertyFilters';
 import PropertyCard from '../components/cards/PropertyCard';
 import { fetchCategories, fetchProjects } from '../services/api';
@@ -113,9 +114,23 @@ export const CategoryPage = () => {
   };
 
   const title = category?.name || String(slug || 'Category').replace(/-/g, ' ');
+  const isMissingCategory = !loading && !error && !category;
+  const categorySlug = category?.slug || String(slug || '').trim();
+  const seoTitle = isMissingCategory
+    ? 'Category Not Found | Property Sapphire'
+    : `${title} for Sale | Property Sapphire`;
+  const seoDescription = isMissingCategory
+    ? 'The requested property category could not be found on Property Sapphire.'
+    : `Explore verified ${title.toLowerCase()} properties with Property Sapphire. Compare locations, pricing, amenities, and schedule a private site visit.`;
 
   return (
     <div className="bg-white min-h-screen">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        canonicalUrl={categorySlug ? `/category/${encodeURIComponent(categorySlug)}` : '/'}
+        robots={isMissingCategory ? 'noindex, nofollow' : undefined}
+      />
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 text-xs text-slate-300 mb-4">

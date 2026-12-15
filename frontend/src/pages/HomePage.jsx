@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
+import SeoHead from '../components/common/SeoHead';
 import PropertySearch from '../components/common/PropertySearch';
 import BuildersMarquee from '../components/sections/BuildersMarquee';
 import VideoShowcase from '../components/sections/VideoShowcase';
@@ -92,6 +93,11 @@ export const HomePage = () => {
 
   return (
     <div className="bg-white">
+      <SeoHead
+        title="Property Sapphire | Premium Flats, Villas, Plots & Commercial Properties in Bangalore"
+        description="Discover premium flats, villas, residential plots and commercial properties in Bangalore with Property Sapphire. Explore properties and find your ideal investment."
+        canonicalUrl="/"
+      />
       {/* ======================================================== */}
       {/* 1. LUXURY HERO SECTION WITH SEARCH BAR                   */}
       {/* ======================================================== */}

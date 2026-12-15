@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   AlertCircle,
   MapPin,
@@ -20,19 +20,27 @@ import {
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import RichTextContent from '../components/common/RichTextContent';
+import SeoHead from '../components/common/SeoHead';
+import { SEO_CONFIG } from '../utils/seoConfig';
 import StatusBadge from '../components/common/StatusBadge';
 import PropertyCard from '../components/cards/PropertyCard';
 import HomeLoanEmiCalculator from '../components/sections/HomeLoanEmiCalculator';
 import { useModalContext } from '../context/ModalContext';
 import { useToast } from '../context/ToastContext';
 import { fetchProjects, getProjectById, getProjectBySlug } from '../services/api';
-import { mapProjectToFrontend, matchCategoryBucket } from '../services/propertyMapper';
+import {
+  getPropertyDetailPath,
+  mapProjectToFrontend,
+  matchCategoryBucket,
+} from '../services/propertyMapper';
 import { getThumbnailImageUrl } from '../utils/imageUrl';
 import { CONTACT_INFO } from '../utils/contactInfo';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 export const PropertyDetailPage = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { openEnquiryModal } = useModalContext();
   const { showToast } = useToast();
 
@@ -43,16 +51,26 @@ export const PropertyDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const loadedCanonicalRef = useRef({ slug: null, tick: -1 });
 
   useEffect(() => {
+    const trimmedId = String(id || '').trim();
+    if (
+      loadedCanonicalRef.current.slug === trimmedId &&
+      loadedCanonicalRef.current.tick === refreshTick &&
+      location.pathname === `/properties/${encodeURIComponent(trimmedId)}`
+    ) {
+      return undefined;
+    }
+
     const controller = new AbortController();
     const { signal } = controller;
 
     async function loadProperty() {
-      const isNumeric = /^\d+$/.test(String(id || '').trim());
+      const isNumeric = /^\d+$/.test(trimmedId);
       const projectPromise = isNumeric
-        ? getProjectById(Number(id), { signal })
-        : getProjectBySlug(id, { signal });
+        ? getProjectById(Number(trimmedId), { signal })
+        : getProjectBySlug(trimmedId, { signal });
       const relatedPromise = fetchProjects(
         { limit: 20, sortBy: 'newest' },
         { signal },
@@ -66,6 +84,16 @@ export const PropertyDetailPage = () => {
         setProperty(mapped);
         setActivePhotoIdx(0);
         setLoading(false);
+
+        if (mapped?.slug) {
+          const canonicalPath = getPropertyDetailPath(mapped);
+          loadedCanonicalRef.current = { slug: mapped.slug, tick: refreshTick };
+          if (location.pathname !== canonicalPath) {
+            navigate(`${canonicalPath}${location.search}${location.hash}`, {
+              replace: true,
+            });
+          }
+        }
 
         if (mapped?.categoryId) {
           try {
@@ -113,7 +141,7 @@ export const PropertyDetailPage = () => {
 
     loadProperty();
     return () => controller.abort();
-  }, [id, refreshTick]);
+  }, [id, refreshTick, location.pathname, location.search, location.hash, navigate]);
 
   const images = property?.images || [];
 
@@ -138,6 +166,11 @@ export const PropertyDetailPage = () => {
   if (loading) {
     return (
       <div className="min-h-[60vh] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+        <SeoHead
+          title="Loading Property | Property Sapphire"
+          description={SEO_CONFIG.defaultDescription}
+          canonicalUrl={location.pathname}
+        />
         <div className="h-44 rounded-3xl bg-slate-200/70 animate-pulse" />
         <div className="h-96 rounded-3xl bg-slate-100 animate-pulse" />
       </div>
@@ -147,6 +180,12 @@ export const PropertyDetailPage = () => {
   if (error) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center bg-slate-50">
+        <SeoHead
+          title="Unable to Load Property | Property Sapphire"
+          description="This property listing could not be loaded right now on Property Sapphire."
+          canonicalUrl={location.pathname}
+          robots="noindex, nofollow"
+        />
         <AlertCircle className="w-14 h-14 text-rose-500 mb-4" />
         <h2 className="text-2xl font-bold text-[#102B50] font-heading mb-2">
           Unable to Load Property
@@ -171,6 +210,12 @@ export const PropertyDetailPage = () => {
   if (!property) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center bg-slate-50">
+        <SeoHead
+          title="Property Not Found | Property Sapphire"
+          description="The requested property listing could not be found on Property Sapphire."
+          canonicalUrl={location.pathname}
+          robots="noindex, nofollow"
+        />
         <Layers className="w-16 h-16 text-slate-300 mb-4" />
         <h2 className="text-2xl font-bold text-[#102B50] font-heading mb-2">
           Property Not Found
@@ -200,6 +245,24 @@ export const PropertyDetailPage = () => {
       : '/flats';
 
   const categoryName = property.category || 'Properties';
+  const locationText =
+    property.location &&
+    property.city &&
+    !property.location.toLowerCase().includes(property.city.toLowerCase())
+      ? `${property.location}, ${property.city}`
+      : property.location || property.city || 'Bangalore';
+  const seoTitle = `${property.name} in ${locationText} | Property Sapphire`;
+  const priceSnippet =
+    property.startingPrice && property.startingPrice !== 'Price on Request'
+      ? ` Starting at ${property.startingPrice}.`
+      : '';
+  const configSnippet = property.configurations?.length
+    ? ` ${property.configurations.join(', ')}.`
+    : '';
+  const seoDescription = `Explore ${property.name}${property.category ? ` (${property.category})` : ''} in ${locationText}.${priceSnippet}${configSnippet} View property details, amenities, pricing and enquire with Property Sapphire.`;
+  const canonicalPath = property.slug
+    ? getPropertyDetailPath(property)
+    : location.pathname;
 
   const handleShare = () => {
     if (navigator.share) {
@@ -217,6 +280,14 @@ export const PropertyDetailPage = () => {
 
   return (
     <div className="bg-[#F5F7FA] min-h-screen pb-20">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        canonicalUrl={canonicalPath}
+        image={images[0] || SEO_CONFIG.defaultImage}
+        imageAlt={`${property.name} in ${locationText} - ${categoryName}`}
+        type="website"
+      />
       {/* Top Luxury Banner */}
       <section className="bg-gradient-to-r from-[#102B50] via-[#174A85] to-[#102B50] text-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
@@ -294,7 +365,7 @@ export const PropertyDetailPage = () => {
               >
                 <img
                   src={images[activePhotoIdx] || images[0]}
-                  alt={`${property.name} Showcase Photo ${activePhotoIdx + 1}`}
+                  alt={`${property.name} ${categoryName} in ${locationText} - Photo ${activePhotoIdx + 1}`}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
@@ -363,7 +434,7 @@ export const PropertyDetailPage = () => {
                     >
                       <img
                         src={getThumbnailImageUrl(imgUrl)}
-                        alt={`Thumbnail ${idx + 1}`}
+                        alt={`${property.name} ${categoryName} in ${locationText} - Thumbnail ${idx + 1}`}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover"
@@ -765,7 +836,7 @@ export const PropertyDetailPage = () => {
           >
             <img
               src={images[activePhotoIdx] || images[0]}
-              alt={`${property.name} Full View ${activePhotoIdx + 1}`}
+              alt={`${property.name} ${categoryName} in ${locationText} - Full View ${activePhotoIdx + 1}`}
               draggable={false}
               className="max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
             />
