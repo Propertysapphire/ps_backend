@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
+import { AlertCircle, ArrowRight, MessageCircle, RefreshCw } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
 import SeoHead from '../components/common/SeoHead';
 import {
@@ -181,7 +181,7 @@ export const HomePage = () => {
               className="enquiry-pulse-btn px-8 py-3.5 rounded-full text-sm font-bold tracking-wide flex items-center gap-2 shadow-xl cursor-pointer"
             >
               <span>Enquire Now</span>
-              <Sparkles className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4" />
             </button>
           </div>
 

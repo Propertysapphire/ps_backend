@@ -10,7 +10,6 @@ import {
   Landmark,
   Map,
   Target,
-  Sparkles,
   ArrowRight,
 } from 'lucide-react';
 import LuxuryDivider from '../components/common/LuxuryDivider';
@@ -215,7 +214,7 @@ export const AboutPage = () => {
             <div className="p-10 rounded-3xl bg-white border border-slate-200/80 shadow-md flex flex-col justify-between">
               <div>
                 <div className="w-14 h-14 rounded-2xl bg-[#174A85] text-[#FFE4A0] flex items-center justify-center mb-6 shadow-md">
-                  <Sparkles className="w-7 h-7" />
+                  <Eye className="w-7 h-7" />
                 </div>
                 <h3 className="text-2xl font-bold text-[#102B50] font-heading mb-3">
                   Our Vision

@@ -8,7 +8,7 @@ import {
   Check,
   Share2,
   Calendar,
-  Sparkles,
+  ArrowRight,
   Phone,
   MessageCircle,
   ChevronLeft,
@@ -739,7 +739,7 @@ export const PropertyDetailPage = () => {
                 className="enquiry-pulse-btn w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer shadow-lg flex items-center justify-center gap-2"
               >
                 <span>Get Best Price Sheet</span>
-                <Sparkles className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" />
               </button>
 
               <button

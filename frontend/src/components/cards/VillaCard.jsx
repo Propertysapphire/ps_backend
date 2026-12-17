@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import PropertyCarousel from '../common/PropertyCarousel';
 import StatusBadge from '../common/StatusBadge';
 import { useModalContext } from '../../context/ModalContext';
@@ -134,7 +134,7 @@ export const VillaCard = ({ villa, className = '' }) => {
               className="px-3.5 py-2 rounded-lg bg-[#C6A15B] hover:bg-[#E5C378] text-[#102B50] text-xs font-bold tracking-wide transition-all shadow hover:shadow-md flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <span>Get Best Price</span>
-              <Sparkles className="w-3 h-3 text-[#102B50]" />
+              <ArrowRight className="w-3 h-3 text-[#102B50]" />
             </button>
           </div>
         </div>
