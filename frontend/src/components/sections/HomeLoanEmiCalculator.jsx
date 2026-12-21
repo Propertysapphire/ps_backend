@@ -34,6 +34,14 @@ import { downloadLoanSummaryPdf } from '../../utils/emiPdfExport';
 const DONUT_RADIUS = 72;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 
+const parseNumericInput = (rawValue) => {
+  if (rawValue === '' || rawValue === null || rawValue === undefined) return null;
+  const trimmed = String(rawValue).trim();
+  if (trimmed === '') return null;
+  const numeric = Number(trimmed);
+  return Number.isFinite(numeric) ? numeric : null;
+};
+
 export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
   const { openEnquiryModal } = useModalContext();
   const { showToast } = useToast();
@@ -45,13 +53,21 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
     return parsed && parsed >= MIN_PROPERTY_PRICE ? parsed : DEFAULT_PROPERTY_PRICE;
   }, [property?.startingPrice, property?.priceRange, property?.priceLabel]);
 
-  const [propertyPrice, setPropertyPrice] = useState(initialPrice);
+  const [propertyPriceInput, setPropertyPriceInput] = useState(() => String(initialPrice));
   const [downPaymentPercent, setDownPaymentPercent] = useState(DEFAULT_DOWN_PAYMENT_PERCENT);
-  const [downPayment, setDownPayment] = useState(() =>
-    Math.round((initialPrice * DEFAULT_DOWN_PAYMENT_PERCENT) / 100),
+  const [downPaymentInput, setDownPaymentInput] = useState(() =>
+    String(Math.round((initialPrice * DEFAULT_DOWN_PAYMENT_PERCENT) / 100)),
   );
-  const [annualRate, setAnnualRate] = useState(DEFAULT_INTEREST_RATE);
-  const [tenureYears, setTenureYears] = useState(DEFAULT_TENURE_YEARS);
+  const [annualRateInput, setAnnualRateInput] = useState(() => String(DEFAULT_INTEREST_RATE));
+  const [tenureYearsInput, setTenureYearsInput] = useState(() => String(DEFAULT_TENURE_YEARS));
+
+  const propertyPrice = useMemo(() => parseNumericInput(propertyPriceInput), [propertyPriceInput]);
+  const downPayment = useMemo(() => parseNumericInput(downPaymentInput), [downPaymentInput]);
+  const annualRate = useMemo(() => parseNumericInput(annualRateInput), [annualRateInput]);
+  const tenureYears = useMemo(() => {
+    const parsed = parseNumericInput(tenureYearsInput);
+    return parsed === null ? null : Math.round(parsed);
+  }, [tenureYearsInput]);
 
   const { errors, isValid } = useMemo(
     () =>
@@ -67,27 +83,27 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
   const emiResult = useMemo(
     () =>
       calculateHomeLoanEmi({
-        propertyPrice,
-        downPayment,
-        annualRate,
-        tenureYears,
+        propertyPrice: propertyPrice ?? 0,
+        downPayment: downPayment ?? 0,
+        annualRate: annualRate ?? 0,
+        tenureYears: tenureYears ?? MIN_TENURE_YEARS,
       }),
     [propertyPrice, downPayment, annualRate, tenureYears],
   );
 
   const handlePropertyPriceChange = (rawValue) => {
-    const numeric = rawValue === '' ? 0 : Number(rawValue);
-    if (Number.isNaN(numeric)) return;
+    setPropertyPriceInput(rawValue);
+    const numeric = parseNumericInput(rawValue);
+    if (numeric === null) return;
     const clampedForDp = Math.max(0, numeric);
-    setPropertyPrice(numeric);
-    setDownPayment(Math.round((clampedForDp * downPaymentPercent) / 100));
+    setDownPaymentInput(String(Math.round((clampedForDp * downPaymentPercent) / 100)));
   };
 
   const handleDownPaymentAmountChange = (rawValue) => {
-    const numeric = rawValue === '' ? 0 : Number(rawValue);
-    if (Number.isNaN(numeric)) return;
-    setDownPayment(numeric);
-    if (propertyPrice > 0) {
+    setDownPaymentInput(rawValue);
+    const numeric = parseNumericInput(rawValue);
+    if (numeric === null) return;
+    if (propertyPrice && propertyPrice > 0) {
       const pct = Math.min(90, Math.max(0, (numeric / propertyPrice) * 100));
       setDownPaymentPercent(Number(pct.toFixed(1)));
     }
@@ -96,37 +112,36 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
   const handleDownPaymentPercentChange = (rawValue) => {
     const pct = Math.min(90, Math.max(0, Number(rawValue) || 0));
     setDownPaymentPercent(pct);
-    const safePrice = Math.max(0, Number(propertyPrice) || 0);
-    setDownPayment(Math.round((safePrice * pct) / 100));
+    const safePrice = Math.max(0, propertyPrice || 0);
+    setDownPaymentInput(String(Math.round((safePrice * pct) / 100)));
   };
 
   const handleInterestRateChange = (rawValue) => {
-    if (rawValue === '') {
-      setAnnualRate(0);
-      return;
-    }
-    const numeric = Number(rawValue);
-    if (Number.isNaN(numeric)) return;
-    setAnnualRate(numeric);
+    setAnnualRateInput(rawValue);
   };
 
   const handleTenureChange = (rawValue) => {
-    if (rawValue === '') {
-      setTenureYears(MIN_TENURE_YEARS);
+    setTenureYearsInput(rawValue);
+  };
+
+  const normalizeOnBlur = (rawValue, setter, { integer = false } = {}) => {
+    const numeric = parseNumericInput(rawValue);
+    if (numeric === null) {
+      setter('');
       return;
     }
-    const numeric = Number(rawValue);
-    if (Number.isNaN(numeric)) return;
-    setTenureYears(Math.round(numeric));
+    setter(String(integer ? Math.round(numeric) : numeric));
   };
 
   const handleReset = () => {
-    setPropertyPrice(initialPrice);
+    setPropertyPriceInput(String(initialPrice));
     setDownPaymentPercent(DEFAULT_DOWN_PAYMENT_PERCENT);
-    setDownPayment(Math.round((initialPrice * DEFAULT_DOWN_PAYMENT_PERCENT) / 100));
-    setAnnualRate(DEFAULT_INTEREST_RATE);
-    setTenureYears(DEFAULT_TENURE_YEARS);
+    setDownPaymentInput(String(Math.round((initialPrice * DEFAULT_DOWN_PAYMENT_PERCENT) / 100)));
+    setAnnualRateInput(String(DEFAULT_INTEREST_RATE));
+    setTenureYearsInput(String(DEFAULT_TENURE_YEARS));
   };
+
+  const displayTenureYears = tenureYears ?? 0;
 
   const handleDownloadPdf = () => {
     if (!isValid) {
@@ -151,8 +166,8 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
 
   const handleEnquireNow = () => {
     const summaryText = property?.name
-      ? `I am interested in ${property.name}${property.location ? ` (${property.location})` : ''}. Estimated Home Loan EMI: ${formatINR(emiResult.monthlyEmi)}/month for ${tenureYears} years at ${annualRate}% p.a. (Loan Amount: ${formatINR(emiResult.principal)}). Please share official pricing & payment plans.`
-      : `Home Loan EMI Enquiry — Property Value: ${formatINR(propertyPrice)}, Down Payment: ${formatINR(downPayment)} (${downPaymentPercent}%), Loan Amount: ${formatINR(emiResult.principal)}, Estimated EMI: ${formatINR(emiResult.monthlyEmi)}/month for ${tenureYears} yrs at ${annualRate}% p.a.`;
+      ? `I am interested in ${property.name}${property.location ? ` (${property.location})` : ''}. Estimated Home Loan EMI: ${formatINR(emiResult.monthlyEmi)}/month for ${displayTenureYears} years at ${Number(annualRate || 0)}% p.a. (Loan Amount: ${formatINR(emiResult.principal)}). Please share official pricing & payment plans.`
+      : `Home Loan EMI Enquiry — Property Value: ${formatINR(propertyPrice ?? 0)}, Down Payment: ${formatINR(downPayment ?? 0)} (${downPaymentPercent}%), Loan Amount: ${formatINR(emiResult.principal)}, Estimated EMI: ${formatINR(emiResult.monthlyEmi)}/month for ${displayTenureYears} yrs at ${Number(annualRate || 0)}% p.a.`;
 
     openEnquiryModal(property?.name || '', property?.category || 'Flats', summaryText);
   };
@@ -250,8 +265,9 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                     type="number"
                     min={0}
                     step={100000}
-                    value={propertyPrice}
+                    value={propertyPriceInput}
                     onChange={(e) => handlePropertyPriceChange(e.target.value)}
+                    onBlur={(e) => normalizeOnBlur(e.target.value, setPropertyPriceInput)}
                     className={`w-full pl-9 pr-4 py-2.5 rounded-xl border text-sm font-semibold text-[#102B50] bg-[#F5F7FA] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                       errors.propertyPrice
                         ? 'border-rose-500 focus:ring-rose-500/30'
@@ -308,8 +324,9 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                       type="number"
                       min={0}
                       step={50000}
-                      value={downPayment}
+                      value={downPaymentInput}
                       onChange={(e) => handleDownPaymentAmountChange(e.target.value)}
+                      onBlur={(e) => normalizeOnBlur(e.target.value, setDownPaymentInput)}
                       className={`w-full pl-9 pr-4 py-2.5 rounded-xl border text-sm font-semibold text-[#102B50] bg-[#F5F7FA] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.downPayment
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -388,8 +405,9 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                       min={0}
                       max={MAX_INTEREST_RATE}
                       step={0.05}
-                      value={annualRate}
+                      value={annualRateInput}
                       onChange={(e) => handleInterestRateChange(e.target.value)}
+                      onBlur={(e) => normalizeOnBlur(e.target.value, setAnnualRateInput)}
                       className={`w-full pl-9 pr-4 py-2.5 rounded-xl border text-sm font-semibold text-[#102B50] bg-[#F5F7FA] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.annualRate
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -431,7 +449,7 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                       Loan Tenure (Years)
                     </label>
                     <span className="text-xs font-bold text-[#174A85]">
-                      {tenureYears} {tenureYears === 1 ? 'Yr' : 'Yrs'} ({emiResult.totalMonths}m)
+                      {displayTenureYears} {displayTenureYears === 1 ? 'Yr' : 'Yrs'} ({emiResult.totalMonths}m)
                     </span>
                   </div>
                   <div className="relative">
@@ -442,8 +460,9 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                       min={MIN_TENURE_YEARS}
                       max={MAX_TENURE_YEARS}
                       step={1}
-                      value={tenureYears}
+                      value={tenureYearsInput}
                       onChange={(e) => handleTenureChange(e.target.value)}
+                      onBlur={(e) => normalizeOnBlur(e.target.value, setTenureYearsInput, { integer: true })}
                       className={`w-full pl-9 pr-4 py-2.5 rounded-xl border text-sm font-semibold text-[#102B50] bg-[#F5F7FA] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.tenureYears
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -493,7 +512,7 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                   <span className="text-sm font-normal text-slate-300 ml-1">/ month</span>
                 </div>
                 <p className="text-[11px] text-slate-200 mt-1.5">
-                  For {tenureYears} {tenureYears === 1 ? 'year' : 'years'} ({emiResult.totalMonths} monthly instalments) at {Number(annualRate || 0).toFixed(2)}% p.a.
+                  For {displayTenureYears} {displayTenureYears === 1 ? 'year' : 'years'} ({emiResult.totalMonths} monthly instalments) at {Number(annualRate || 0).toFixed(2)}% p.a.
                 </p>
               </div>
 
@@ -613,7 +632,7 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                 <div className="flex justify-between text-slate-600">
                   <span>Interest Rate & Tenure</span>
                   <span className="font-semibold text-[#102B50]">
-                    {Number(annualRate || 0).toFixed(2)}% • {tenureYears} Yrs
+                    {Number(annualRate || 0).toFixed(2)}% • {displayTenureYears} {displayTenureYears === 1 ? 'Yr' : 'Yrs'}
                   </span>
                 </div>
               </div>

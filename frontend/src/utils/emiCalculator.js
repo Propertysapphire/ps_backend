@@ -6,7 +6,7 @@
 export const DEFAULT_PROPERTY_PRICE = 10000000; // ₹1,00,00,000 (1 Crore)
 export const DEFAULT_DOWN_PAYMENT_PERCENT = 20; // 20%
 export const DEFAULT_INTEREST_RATE = 8.5; // 8.5% p.a.
-export const DEFAULT_TENURE_YEARS = 20; // 20 years
+export const DEFAULT_TENURE_YEARS = 2; // 2 years (24 months)
 
 export const MIN_PROPERTY_PRICE = 500000; // ₹5,00,000
 export const MAX_PROPERTY_PRICE = 250000000; // ₹25,00,00,000 (25 Crore)
@@ -86,13 +86,17 @@ export function validateEmiInputs({
     errors.propertyPrice = `Property price should be at least ${formatINR(MIN_PROPERTY_PRICE)}.`;
   }
 
-  if (!Number.isFinite(downPayment) || downPayment < 0) {
+  if (downPayment === null || downPayment === undefined || !Number.isFinite(downPayment)) {
+    errors.downPayment = 'Please enter a valid down payment.';
+  } else if (downPayment < 0) {
     errors.downPayment = 'Down payment cannot be negative.';
   } else if (Number.isFinite(propertyPrice) && downPayment > propertyPrice) {
     errors.downPayment = 'Down payment cannot exceed the property price.';
   }
 
-  if (!Number.isFinite(annualRate) || annualRate < 0) {
+  if (annualRate === null || annualRate === undefined || !Number.isFinite(annualRate)) {
+    errors.annualRate = 'Please enter a valid interest rate.';
+  } else if (annualRate < 0) {
     errors.annualRate = 'Interest rate cannot be negative.';
   } else if (annualRate > MAX_INTEREST_RATE) {
     errors.annualRate = `Interest rate cannot exceed ${MAX_INTEREST_RATE}% p.a.`;
