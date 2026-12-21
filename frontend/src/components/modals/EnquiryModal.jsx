@@ -202,7 +202,6 @@ function EnquiryModalForm({
                     setFullName(e.target.value);
                     if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: null }));
                   }}
-                  placeholder="e.g. Vikramaditya Singhania"
                   disabled={isSubmitting}
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                     errors.fullName
@@ -227,7 +226,6 @@ function EnquiryModalForm({
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: null }));
                   }}
-                  placeholder="vikram@enterprise.com"
                   disabled={isSubmitting}
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                     errors.email
@@ -256,7 +254,6 @@ function EnquiryModalForm({
                       setPhone(e.target.value);
                       if (errors.phone) setErrors((prev) => ({ ...prev, phone: null }));
                     }}
-                    placeholder="93530 82989"
                     maxLength={14}
                     disabled={isSubmitting}
                     className={`w-full pl-12 pr-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
@@ -287,7 +284,6 @@ function EnquiryModalForm({
                     setMessage(e.target.value);
                     if (errors.message) setErrors((prev) => ({ ...prev, message: null }));
                   }}
-                  placeholder="Share your budget range, target floor, or preferred visit date..."
                   disabled={isSubmitting}
                   className={`w-full px-3.5 py-2 rounded-xl border text-xs text-slate-800 focus:outline-none resize-none ${
                     errors.message

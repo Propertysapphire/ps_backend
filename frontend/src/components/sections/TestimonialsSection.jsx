@@ -4,57 +4,6 @@ import LuxuryDivider from '../common/LuxuryDivider';
 import { fetchTestimonials } from '../../services/api';
 import { useInViewTrigger } from '../../hooks/useInViewTrigger';
 
-const DEMO_TESTIMONIALS = [
-  {
-    id: 'demo-review-1',
-    name: 'Aadhya Kulkarni',
-    role: 'Demo homebuyer',
-    location: 'Pune',
-    propertyCategory: 'Apartment search',
-    projectName: 'Sample apartment shortlist',
-    rating: 5,
-    quote:
-      'The team helped me compare neighbourhoods and shortlist options that fit my budget. The clear explanations made the process easy to follow.',
-    isDemo: true,
-  },
-  {
-    id: 'demo-review-2',
-    name: 'Rohan Iyer',
-    role: 'Demo first-time buyer',
-    location: 'Chennai',
-    propertyCategory: 'Home search',
-    projectName: 'Sample residential options',
-    rating: 5,
-    quote:
-      'I appreciated having the important details organized in one place. It made comparing properties and planning my next steps much simpler.',
-    isDemo: true,
-  },
-  {
-    id: 'demo-review-3',
-    name: 'Meera Nair',
-    role: 'Demo land buyer',
-    location: 'Bengaluru',
-    propertyCategory: 'Plot consultation',
-    projectName: 'Sample plotted development',
-    rating: 5,
-    quote:
-      'The overview of location, approvals, and available plot sizes was helpful. I could review the information at my own pace before making a decision.',
-    isDemo: true,
-  },
-  {
-    id: 'demo-review-4',
-    name: 'Arjun Mehta',
-    role: 'Demo business owner',
-    location: 'Mumbai',
-    propertyCategory: 'Commercial property search',
-    projectName: 'Sample office shortlist',
-    rating: 5,
-    quote:
-      'The options were presented clearly, with practical details about the spaces and their locations. It gave me a useful starting point for my search.',
-    isDemo: true,
-  },
-];
-
 function TestimonialAvatar({ name, image }) {
   const [imageFailed, setImageFailed] = useState(false);
   const initials =
@@ -107,11 +56,9 @@ export const TestimonialsSection = () => {
             propertyCategory: item.property_category,
             projectName: item.project_name,
             date: item.display_date || '',
-            isDemo: false,
           }));
-          setTestimonials(
-            items.length > 1 ? items : [...items, ...DEMO_TESTIMONIALS],
-          );
+          setTestimonials(items);
+          setCurrentIndex(0);
           setLoading(false);
         }
       })
@@ -155,7 +102,7 @@ export const TestimonialsSection = () => {
     setCurrentIndex((prev) => (prev + 1) % testimonials.length);
   };
 
-  const current = testimonials[currentIndex];
+  const current = testimonials[currentIndex] || testimonials[0];
 
   return (
     <section className="py-20 bg-slate-50 border-t border-slate-200/80">
@@ -163,14 +110,14 @@ export const TestimonialsSection = () => {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs font-bold uppercase tracking-widest text-[#C6A15B] mb-2 block">
-            Demo Site · Sample Reviews
+            Client Testimonials
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102B50] font-heading mb-3">
             WHAT OUR CUSTOMERS SAY
           </h2>
           <LuxuryDivider />
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Entries marked as demo samples are fictional and do not represent real customer experiences.
+            Verified experiences from homeowners and investors who partnered with Property Sapphire.
           </p>
         </div>
 
@@ -186,7 +133,7 @@ export const TestimonialsSection = () => {
                 <Star key={i} className="w-5 h-5 text-[#C6A15B] fill-current" />
               ))}
               <span className="ml-2 text-xs font-bold text-slate-400">
-                {current.isDemo ? 'Sample Review · Demo Content' : 'Customer Review'}
+                Customer Review
               </span>
             </div>
 
@@ -205,14 +152,15 @@ export const TestimonialsSection = () => {
               <div>
                 <div className="font-bold text-[#102B50] text-base">{current.name}</div>
                 <div className="text-xs text-slate-500">{current.role}</div>
-                {current.isDemo ? (
+                {(current.propertyCategory || current.projectName) && (
                   <div className="text-xs text-[#174A85] font-semibold mt-0.5">
-                    Demo profile · {current.location}
-                  </div>
-                ) : (
-                  <div className="text-xs text-[#174A85] font-semibold mt-0.5">
-                    Acquired {current.propertyCategory} at{' '}
-                    <span className="text-[#C6A15B]">{current.projectName}</span>
+                    {current.propertyCategory ? `Acquired ${current.propertyCategory}` : 'Client'}
+                    {current.projectName && (
+                      <>
+                        {' at '}
+                        <span className="text-[#C6A15B]">{current.projectName}</span>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -220,48 +168,44 @@ export const TestimonialsSection = () => {
           </div>
 
           {/* Controls: Dots & Navigation Arrows */}
-          <div className="flex items-center justify-between mt-8">
-            {/* Dots */}
-            <div className="flex items-center gap-2">
-              {testimonials.map((_, idx) => (
+          {testimonials.length > 1 && (
+            <div className="flex items-center justify-between mt-8">
+              {/* Dots */}
+              <div className="flex items-center gap-2">
+                {testimonials.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setCurrentIndex(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                      idx === currentIndex ? 'w-8 bg-[#C6A15B]' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              {/* Arrows */}
+              <div className="flex items-center gap-3">
                 <button
-                  key={idx}
                   type="button"
-                  onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Slide ${idx + 1}`}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                    idx === currentIndex ? 'w-8 bg-[#C6A15B]' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
-                  }`}
-                />
-              ))}
+                  onClick={handlePrev}
+                  aria-label="Previous Review"
+                  className="w-10 h-10 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next Review"
+                  className="w-10 h-10 rounded-full border border-[#102B50] bg-[#102B50] hover:bg-[#174A85] text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5 text-[#C6A15B]" />
+                </button>
+              </div>
             </div>
-
-            {/* Arrows */}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous Review"
-                className="w-10 h-10 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next Review"
-                className="w-10 h-10 rounded-full border border-[#102B50] bg-[#102B50] hover:bg-[#174A85] text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5 text-[#C6A15B]" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-center mt-6">
-          <span className="text-[11px] text-slate-400 italic">
-            Demo samples are fictional; publish genuine customer testimonials only with permission.
-          </span>
+          )}
         </div>
       </div>
     </section>

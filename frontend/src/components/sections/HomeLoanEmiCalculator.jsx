@@ -10,8 +10,8 @@ import {
   RotateCcw,
   Landmark,
   ShieldCheck,
+  ChevronDown,
 } from 'lucide-react';
-import LuxuryDivider from '../common/LuxuryDivider';
 import { useModalContext } from '../../context/ModalContext';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -42,9 +42,15 @@ const parseNumericInput = (rawValue) => {
   return Number.isFinite(numeric) ? numeric : null;
 };
 
-export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
+export const HomeLoanEmiCalculator = ({
+  property = null,
+  compact = false,
+  defaultExpanded = false,
+}) => {
   const { openEnquiryModal } = useModalContext();
   const { showToast } = useToast();
+
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
   const initialPrice = useMemo(() => {
     const parsed = parsePropertyPriceToNumber(
@@ -186,38 +192,61 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
   return (
     <section
       id="emi-calculator"
-      aria-labelledby="emi-calculator-heading"
+      aria-label="Home Loan EMI Calculator"
       className={
         compact
-          ? 'py-8'
-          : 'py-20 bg-[#F5F7FA] border-t border-slate-200/80'
+          ? 'py-4'
+          : 'py-10 sm:py-12 bg-[#F5F7FA] border-t border-slate-200/80'
       }
     >
       <div className={compact ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}>
-        {/* Section Heading */}
-        <div className={compact ? 'mb-8' : 'text-center max-w-3xl mx-auto mb-14'}>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#9D7B38] mb-2 inline-flex items-center gap-1.5">
-            <Calculator className="w-3.5 h-3.5 text-[#C6A15B]" />
-            <span>Home Finance Planner</span>
-          </span>
-          <h2
-            id="emi-calculator-heading"
-            className={`${
-              compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'
-            } font-extrabold text-[#102B50] font-heading mb-3 uppercase`}
-          >
-            HOME LOAN EMI CALCULATOR
-          </h2>
-          {!compact && <LuxuryDivider />}
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            {property?.name
-              ? `Estimate your monthly home loan instalments and repayment breakdown for ${property.name}.`
-              : 'Plan your luxury property investment with instant reducing-balance EMI estimates, down payment flexibility, and downloadable loan summaries.'}
-          </p>
-        </div>
+        {/* Compact Minimized / Expand Trigger */}
+        <button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
+          aria-controls="emi-calculator-panel"
+          className="w-full text-left bg-white rounded-2xl border border-slate-200 hover:border-[#C6A15B]/70 px-5 py-4 sm:px-6 sm:py-4 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-4 cursor-pointer group"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF8ED] border border-[#C6A15B]/40 flex items-center justify-center text-[#102B50] shrink-0">
+              <Calculator className="w-5 h-5 text-[#C6A15B]" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-sm sm:text-base font-bold text-[#102B50] font-heading">
+                {isExpanded ? 'Hide EMI Calculator' : 'Calculate Your EMI'}
+              </span>
+              <span className="block text-xs text-slate-500 mt-0.5">
+                Estimate your monthly home loan payment.
+              </span>
+            </div>
+          </div>
 
-        {/* Main Calculator Card */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_14px_40px_rgba(16,43,80,0.06)] overflow-hidden">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#174A85] group-hover:text-[#102B50] shrink-0">
+            <span className="hidden sm:inline">
+              {isExpanded ? 'Collapse' : 'Expand'}
+            </span>
+            <ChevronDown
+              className={`w-5 h-5 text-[#C6A15B] transition-transform duration-300 ${
+                isExpanded ? 'rotate-180' : ''
+              }`}
+            />
+          </span>
+        </button>
+
+        {/* Smoothly Collapsible Calculator Panel (stays mounted to preserve state) */}
+        <div
+          id="emi-calculator-panel"
+          aria-hidden={!isExpanded}
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+            isExpanded
+              ? 'grid-rows-[1fr] opacity-100 mt-6'
+              : 'grid-rows-[0fr] opacity-0 mt-0 pointer-events-none'
+          }`}
+        >
+          <div className={isExpanded ? 'overflow-hidden visible' : 'overflow-hidden invisible'}>
+            {/* Main Calculator Card */}
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_14px_40px_rgba(16,43,80,0.06)] overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* LEFT PANEL: Interactive Sliders & Inputs (7 cols) */}
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-7 border-b lg:border-b-0 lg:border-r border-slate-200">
@@ -663,6 +692,8 @@ export const HomeLoanEmiCalculator = ({ property = null, compact = false }) => {
                   <span>Instant advisory assistance with leading Indian banks</span>
                 </div>
               </div>
+            </div>
+          </div>
             </div>
           </div>
         </div>

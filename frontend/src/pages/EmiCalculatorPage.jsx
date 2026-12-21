@@ -45,7 +45,7 @@ export const EmiCalculatorPage = () => {
         </div>
       </div>
 
-      <HomeLoanEmiCalculator />
+      <HomeLoanEmiCalculator defaultExpanded />
     </div>
   );
 };
