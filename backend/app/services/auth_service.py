@@ -1,5 +1,6 @@
 """Authentication, session rotation, and admin user management service."""
 
+import logging
 from datetime import datetime, timezone
 
 import jwt
@@ -20,6 +21,9 @@ from app.utils.security import (
     validate_password_strength,
     verify_password,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 def _ensure_utc(dt: datetime) -> datetime:
@@ -74,7 +78,11 @@ def issue_session_tokens(*, db: Session, user: AdminUser) -> tuple[str, str, str
 def rotate_refresh_token(*, db: Session, raw_refresh_token: str) -> tuple[AdminUser, str, str, str]:
     try:
         payload = decode_jwt_token(raw_refresh_token, expected_type="refresh")
-    except jwt.PyJWTError:
+    except jwt.PyJWTError as exc:
+        logger.warning(
+            "Refresh rejected has_refresh_cookie=True jwt_decoded=False failure=%s",
+            type(exc).__name__,
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired refresh session.",
@@ -84,6 +92,7 @@ def rotate_refresh_token(*, db: Session, raw_refresh_token: str) -> tuple[AdminU
     try:
         user_id = int(payload.get("sub", "0"))
     except (TypeError, ValueError):
+        logger.warning("Refresh rejected has_refresh_cookie=True jwt_decoded=True failure=invalid_sub")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid refresh session.",
@@ -97,12 +106,19 @@ def rotate_refresh_token(*, db: Session, raw_refresh_token: str) -> tuple[AdminU
 
     now = datetime.now(timezone.utc)
     if session is None or session.user_id != user_id:
+        logger.warning(
+            "Refresh rejected has_refresh_cookie=True jwt_decoded=True session_exists=%s session_active=False reason=session_not_found",
+            session is not None,
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh session not found.",
         )
 
     if session.revoked_at is not None:
+        logger.warning(
+            "Refresh rejected has_refresh_cookie=True jwt_decoded=True session_exists=True session_active=False reason=revoked_reuse_detected",
+        )
         # Refresh token reuse detected — revoke all active sessions for this user
         db.execute(
             update(RefreshSession)
@@ -119,6 +135,9 @@ def rotate_refresh_token(*, db: Session, raw_refresh_token: str) -> tuple[AdminU
         )
 
     if session.token_hash != hash_token(raw_refresh_token) or _ensure_utc(session.expires_at) < now:
+        logger.warning(
+            "Refresh rejected has_refresh_cookie=True jwt_decoded=True session_exists=True session_active=False reason=expired_or_hash_mismatch",
+        )
         session.revoked_at = now
         db.commit()
         raise HTTPException(
@@ -128,6 +147,9 @@ def rotate_refresh_token(*, db: Session, raw_refresh_token: str) -> tuple[AdminU
 
     user = db.scalar(select(AdminUser).where(AdminUser.id == user_id))
     if not user or not user.is_active or user.token_version != payload.get("tv"):
+        logger.warning(
+            "Refresh rejected has_refresh_cookie=True jwt_decoded=True session_exists=True session_active=False reason=user_inactive_or_tv_mismatch",
+        )
         session.revoked_at = now
         db.commit()
         raise HTTPException(

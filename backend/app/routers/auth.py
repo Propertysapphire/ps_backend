@@ -1,5 +1,7 @@
 """FastAPI router for authentication, token refresh, logout, and password reset."""
 
+import logging
+
 from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
@@ -20,10 +22,12 @@ from app.utils.rate_limiter import get_client_ip, rate_limiter
 from app.utils.security import (
     CSRF_COOKIE_NAME,
     REFRESH_COOKIE_NAME,
+    _cookie_settings,
     clear_auth_cookies,
     set_auth_cookies,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 
@@ -64,6 +68,15 @@ def login_endpoint(
         refresh_token=refresh_token,
         csrf_token=csrf_token,
     )
+    cookie_cfg = _cookie_settings()
+    logger.info(
+        "Login succeeded user_id=%s role=%s cookie_secure=%s cookie_samesite=%s cookie_domain_set=%s",
+        user.id,
+        user.role,
+        cookie_cfg["secure"],
+        cookie_cfg["samesite"],
+        bool(cookie_cfg["domain"]),
+    )
     response.headers["Cache-Control"] = "no-store"
     return AuthSessionResponse(
         user=AuthUserOut.model_validate(user),
@@ -82,6 +95,10 @@ def refresh_endpoint(
         verify_csrf_token(request)
 
     if not raw_refresh:
+        logger.warning(
+            "Refresh rejected has_refresh_cookie=False has_csrf_cookie=%s reason=missing_refresh_cookie",
+            bool(request.cookies.get(CSRF_COOKIE_NAME)),
+        )
         clear_auth_cookies(response)
         from fastapi import HTTPException
 
