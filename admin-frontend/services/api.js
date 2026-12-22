@@ -17,9 +17,88 @@ function extractErrorMessage(data, fallback) {
   return fallback;
 }
 
+let inMemoryCsrfToken = "";
+let refreshInFlight = null;
+let unauthorizedHandler = null;
+
+const MUTATION_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const NO_REFRESH_PATHS = new Set([
+  "/api/auth/login",
+  "/api/auth/refresh",
+  "/api/auth/logout",
+  "/api/auth/forgot-password",
+  "/api/auth/verify-otp",
+  "/api/auth/reset-password",
+]);
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === "function" ? handler : null;
+}
+
+export function clearInMemoryAuth() {
+  inMemoryCsrfToken = "";
+}
+
+function getCookieValue(name) {
+  if (typeof document === "undefined") return "";
+  const prefix = `${name}=`;
+  const parts = document.cookie ? document.cookie.split(";") : [];
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      return decodeURIComponent(trimmed.slice(prefix.length));
+    }
+  }
+  return "";
+}
+
+function getCsrfToken() {
+  return inMemoryCsrfToken || getCookieValue("ps_csrf_token");
+}
+
+function syncCsrfFromResponseData(data) {
+  if (data && typeof data.csrf_token === "string" && data.csrf_token) {
+    inMemoryCsrfToken = data.csrf_token;
+  }
+}
+
+async function performRefresh() {
+  if (refreshInFlight) {
+    return refreshInFlight;
+  }
+
+  refreshInFlight = (async () => {
+    const headers = { Accept: "application/json" };
+    const csrf = getCsrfToken();
+    if (csrf) {
+      headers["X-CSRF-Token"] = csrf;
+    }
+
+    const res = await fetch(`${BASE_URL}/api/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers,
+    });
+
+    if (!res.ok) {
+      clearInMemoryAuth();
+      throw new Error("Session expired");
+    }
+
+    const data = await res.json();
+    syncCsrfFromResponseData(data);
+    return data;
+  })().finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
+}
+
 async function request(
   path,
-  { method = "GET", params = {}, body, signal } = {},
+  { method = "GET", params = {}, body, signal, _retried = false } = {},
 ) {
   const url = new URL(`${BASE_URL}${path}`);
 
@@ -29,6 +108,7 @@ async function request(
     }
   });
 
+  const upperMethod = method.toUpperCase();
   const headers = {
     Accept: "application/json",
   };
@@ -40,8 +120,16 @@ async function request(
     headers["Content-Type"] = "application/json";
   }
 
+  if (MUTATION_METHODS.has(upperMethod)) {
+    const csrf = getCsrfToken();
+    if (csrf) {
+      headers["X-CSRF-Token"] = csrf;
+    }
+  }
+
   const response = await fetch(url.toString(), {
-    method,
+    method: upperMethod,
+    credentials: "include",
     cache: "no-store",
     headers,
     body:
@@ -52,6 +140,22 @@ async function request(
           : JSON.stringify(body),
     signal,
   });
+
+  if (
+    response.status === 401 &&
+    !_retried &&
+    !NO_REFRESH_PATHS.has(path)
+  ) {
+    try {
+      await performRefresh();
+      return request(path, { method, params, body, signal, _retried: true });
+    } catch {
+      clearInMemoryAuth();
+      if (unauthorizedHandler) {
+        unauthorizedHandler();
+      }
+    }
+  }
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
@@ -70,7 +174,9 @@ async function request(
     return null;
   }
 
-  return response.json();
+  const data = await response.json();
+  syncCsrfFromResponseData(data);
+  return data;
 }
 
 export function fetchProjects(
@@ -344,5 +450,99 @@ export function updateTestimonial(testimonialId, payload) {
 export function deleteTestimonial(testimonialId) {
   return request(`/api/testimonials/${testimonialId}`, {
     method: "DELETE",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Authentication & Password Reset
+// ---------------------------------------------------------------------------
+
+export function loginAdmin({ email, password }) {
+  return request("/api/auth/login", {
+    method: "POST",
+    body: { email, password },
+  });
+}
+
+export async function logoutAdmin() {
+  try {
+    return await request("/api/auth/logout", {
+      method: "POST",
+    });
+  } finally {
+    clearInMemoryAuth();
+  }
+}
+
+export function refreshSession() {
+  return performRefresh();
+}
+
+export function fetchCurrentUser(options = {}) {
+  return request("/api/auth/me", {
+    signal: options.signal,
+  });
+}
+
+export function forgotPassword({ email }) {
+  return request("/api/auth/forgot-password", {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export function verifyPasswordResetOtp({ email, otp }) {
+  return request("/api/auth/verify-otp", {
+    method: "POST",
+    body: { email, otp },
+  });
+}
+
+export function resetPasswordWithOtp({
+  email,
+  otp,
+  newPassword,
+  confirmPassword,
+}) {
+  return request("/api/auth/reset-password", {
+    method: "POST",
+    body: {
+      email,
+      otp,
+      new_password: newPassword,
+      confirm_password: confirmPassword,
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Admin User & Supervisor Management (Admin-only)
+// ---------------------------------------------------------------------------
+
+export function fetchAdminUsers({ skip = 0, limit = 50 } = {}, options = {}) {
+  return request("/api/auth/users", {
+    params: { skip, limit },
+    signal: options.signal,
+  });
+}
+
+export function createAdminUser(payload) {
+  return request("/api/auth/users", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function updateAdminUser(userId, payload) {
+  return request(`/api/auth/users/${userId}`, {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export function updateAdminUserStatus(userId, isActive) {
+  return request(`/api/auth/users/${userId}/status`, {
+    method: "PATCH",
+    body: { is_active: isActive },
   });
 }

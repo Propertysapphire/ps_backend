@@ -13,6 +13,7 @@ import {
   fetchProjects,
 } from '../../services/api.js'
 import { formatCurrentDate } from '../utils/formatters.js'
+import { useAuth } from '../auth/authContext.js'
 import { RecentEnquiriesTable } from '../components/dashboard/RecentEnquiriesTable.jsx'
 import { RecentPropertiesTable } from '../components/dashboard/RecentPropertiesTable.jsx'
 import { StatCard } from '../components/dashboard/StatCard.jsx'
@@ -27,6 +28,7 @@ function createInitialSlice() {
 }
 
 export function DashboardPage({ onNavigate }) {
+  const { isAdmin } = useAuth()
   const [projectsState, setProjectsState] = useState(createInitialSlice)
   const [activeProjectsState, setActiveProjectsState] =
     useState(createInitialSlice)
@@ -48,7 +50,9 @@ export function DashboardPage({ onNavigate }) {
             { signal },
           ),
           fetchCategories({ skip: 0, limit: 1 }, { signal }),
-          fetchEnquiries({ skip: 0, limit: 5 }, { signal }),
+          isAdmin
+            ? fetchEnquiries({ skip: 0, limit: 5 }, { signal })
+            : Promise.resolve(null),
         ])
 
       if (signal.aborted) return
@@ -102,26 +106,30 @@ export function DashboardPage({ onNavigate }) {
         })
       }
 
-      if (enquiriesRes.status === 'fulfilled') {
-        setEnquiriesState({
-          loading: false,
-          error: null,
-          total: enquiriesRes.value.total,
-          items: enquiriesRes.value.items || [],
-        })
+      if (isAdmin) {
+        if (enquiriesRes.status === 'fulfilled' && enquiriesRes.value) {
+          setEnquiriesState({
+            loading: false,
+            error: null,
+            total: enquiriesRes.value.total,
+            items: enquiriesRes.value.items || [],
+          })
+        } else {
+          setEnquiriesState({
+            loading: false,
+            error: enquiriesRes.reason?.message || 'Failed to load enquiries',
+            total: null,
+            items: [],
+          })
+        }
       } else {
-        setEnquiriesState({
-          loading: false,
-          error: enquiriesRes.reason?.message || 'Failed to load enquiries',
-          total: null,
-          items: [],
-        })
+        setEnquiriesState({ loading: false, error: null, total: null, items: [] })
       }
     }
 
     fetchDashboardData()
     return () => controller.abort()
-  }, [refreshTick])
+  }, [refreshTick, isAdmin])
 
   const retryAll = useCallback(() => {
     setProjectsState((prev) => ({ ...prev, loading: true, error: null }))
@@ -165,14 +173,16 @@ export function DashboardPage({ onNavigate }) {
             <FolderTree size={15} />
             Manage Categories
           </button>
-          <button
-            type="button"
-            onClick={() => onNavigate?.('enquiries')}
-            className="ps-btn ps-btn-secondary"
-          >
-            <MessageSquareText size={15} />
-            View Enquiries
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => onNavigate?.('enquiries')}
+              className="ps-btn ps-btn-secondary"
+            >
+              <MessageSquareText size={15} />
+              View Enquiries
+            </button>
+          )}
         </div>
       </section>
 
@@ -208,15 +218,17 @@ export function DashboardPage({ onNavigate }) {
           onRetry={retryAll}
           helperText="Property classifications"
         />
-        <StatCard
-          label="Total Enquiries"
-          value={enquiriesState.total}
-          icon={MessageSquareText}
-          loading={enquiriesState.loading}
-          error={enquiriesState.error}
-          onRetry={retryAll}
-          helperText="Customer submissions"
-        />
+        {isAdmin && (
+          <StatCard
+            label="Total Enquiries"
+            value={enquiriesState.total}
+            icon={MessageSquareText}
+            loading={enquiriesState.loading}
+            error={enquiriesState.error}
+            onRetry={retryAll}
+            helperText="Customer submissions"
+          />
+        )}
       </section>
 
       {/* Recent Tables */}
@@ -229,13 +241,15 @@ export function DashboardPage({ onNavigate }) {
           onViewAll={() => onNavigate?.('properties')}
         />
 
-        <RecentEnquiriesTable
-          items={enquiriesState.items}
-          loading={enquiriesState.loading}
-          error={enquiriesState.error}
-          onRetry={retryAll}
-          onViewAll={() => onNavigate?.('enquiries')}
-        />
+        {isAdmin && (
+          <RecentEnquiriesTable
+            items={enquiriesState.items}
+            loading={enquiriesState.loading}
+            error={enquiriesState.error}
+            onRetry={retryAll}
+            onViewAll={() => onNavigate?.('enquiries')}
+          />
+        )}
       </div>
     </div>
   )

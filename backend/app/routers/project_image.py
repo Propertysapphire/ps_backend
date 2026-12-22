@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import public_cache
 from app.core.database import get_db
+from app.dependencies.permissions import require_authenticated_user
+from app.models.admin_user import AdminUser
 from app.schemas.project import (
     ProjectImageDeleteResponse,
     ProjectImageOrderUpdate,
@@ -23,6 +25,7 @@ async def add_project_gallery_images(
     project_id: int,
     files: list[UploadFile] = File(..., description="Up to 10 gallery images (JPG, JPEG, PNG, WEBP, max 5 MB each)"),
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectImagesUploadResponse:
     """Upload and attach gallery images to a project."""
     result = await project_image_service.add_gallery_images(
@@ -59,6 +62,7 @@ async def delete_project_gallery_image(
     project_id: int,
     image_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectImageDeleteResponse:
     """Delete a gallery image from a project and clean up Cloudinary."""
     result = await project_image_service.delete_gallery_image(
@@ -87,6 +91,7 @@ def update_project_image_order(
     image_id: int,
     payload: ProjectImageOrderUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectImageOut:
     """Update the display order of a gallery image."""
     updated = project_image_service.update_image_order(
@@ -104,6 +109,7 @@ def set_project_main_image(
     project_id: int,
     payload: ProjectMainImageUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectOut:
     """Set the project's main image from an existing gallery image or Cloudinary upload."""
     updated = project_image_service.set_main_image(

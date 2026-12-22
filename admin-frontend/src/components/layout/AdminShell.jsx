@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
-  Bell,
   ChevronRight,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -16,6 +16,8 @@ export function AdminShell({
   navItems = [],
   activeId,
   onNavigate,
+  user,
+  onLogout,
   children,
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -219,33 +221,34 @@ export function AdminShell({
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <ThemeToggle />
 
-            {/* Notification Icon (Visual Placeholder Only) */}
-            <button
-              type="button"
-              aria-label="Notifications"
-              title="Notifications (placeholder)"
-              className="relative inline-flex items-center justify-center w-9 h-9 rounded-sm border border-border bg-surface-secondary text-text-secondary hover:text-text-primary hover:bg-primary-soft cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
-            >
-              <Bell size={17} />
-              <span
-                aria-hidden="true"
-                className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-accent"
-              />
-            </button>
-
-            {/* Admin Profile Menu (Visual Placeholder Only) */}
+            {/* Authenticated User Info */}
             <div
-              aria-label="Admin profile"
-              title="Admin profile (placeholder)"
+              aria-label="Signed-in user"
               className="inline-flex items-center gap-2 h-9 pl-2 pr-2.5 rounded-sm border border-border bg-surface-secondary text-text-primary"
             >
               <span className="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-primary-soft text-primary">
                 <User size={14} />
               </span>
-              <span className="hidden sm:inline text-xs font-medium">
-                Admin
+              <span className="hidden sm:inline text-xs font-medium max-w-[140px] truncate">
+                {user?.name || 'Admin'}
+              </span>
+              <span className="hidden md:inline text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary-soft text-primary font-semibold">
+                {user?.role || 'admin'}
               </span>
             </div>
+
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Sign out"
+                aria-label="Sign out"
+                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-sm border border-border bg-surface-secondary text-text-secondary hover:text-danger hover:border-danger/40 cursor-pointer transition-colors duration-150 text-xs font-medium"
+              >
+                <LogOut size={15} />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
+            )}
           </div>
         </header>
 

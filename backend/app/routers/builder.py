@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
+from app.dependencies.permissions import require_authenticated_user
+from app.models.admin_user import AdminUser
 from app.schemas.builder import (
     BuilderCreate,
     BuilderDeleteResponse,
@@ -21,6 +23,7 @@ router = APIRouter(prefix="/api/builders", tags=["Builders"])
 def create_builder_endpoint(
     payload: BuilderCreate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> BuilderOut:
     created = builder_service.create_builder(db=db, payload=payload)
     public_cache.invalidate_prefixes("builders:", "projects:")
@@ -69,6 +72,7 @@ def update_builder_endpoint(
     builder_id: int,
     payload: BuilderUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> BuilderOut:
     updated = builder_service.update_builder(db=db, builder_id=builder_id, payload=payload)
     public_cache.invalidate_prefixes("builders:", "projects:")
@@ -79,6 +83,7 @@ def update_builder_endpoint(
 def delete_builder_endpoint(
     builder_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> BuilderDeleteResponse:
     deleted_id = builder_service.delete_builder(db=db, builder_id=builder_id)
     public_cache.invalidate_prefixes("builders:", "projects:")

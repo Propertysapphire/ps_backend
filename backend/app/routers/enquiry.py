@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.dependencies.permissions import require_admin
+from app.models.admin_user import AdminUser
 from app.schemas.enquiry import (
     EnquiryCreate,
     EnquiryDeleteResponse,
@@ -34,6 +36,7 @@ def list_enquiries_endpoint(
     property_category: str | None = Query(default=None, description="Filter by property category"),
     search: str | None = Query(default=None, description="Search by customer name, email, phone, property name, or location"),
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_admin),
 ) -> EnquiryListResponse:
     """List enquiries with pagination, filtering, search, and newest-first sorting."""
     return enquiry_service.get_enquiries(
@@ -51,6 +54,7 @@ def list_enquiries_endpoint(
 def get_enquiry_endpoint(
     enquiry_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_admin),
 ) -> EnquiryOut:
     """Get complete enquiry details by ID."""
     return enquiry_service.get_enquiry_by_id(db=db, enquiry_id=enquiry_id)
@@ -61,6 +65,7 @@ def update_enquiry_status_endpoint(
     enquiry_id: int,
     payload: EnquiryStatusUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_admin),
 ) -> EnquiryOut:
     """Update the status of an enquiry."""
     return enquiry_service.update_enquiry_status(
@@ -74,6 +79,7 @@ def update_enquiry_status_endpoint(
 def delete_enquiry_endpoint(
     enquiry_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_admin),
 ) -> EnquiryDeleteResponse:
     """Delete an enquiry by ID."""
     deleted_id = enquiry_service.delete_enquiry(db=db, enquiry_id=enquiry_id)

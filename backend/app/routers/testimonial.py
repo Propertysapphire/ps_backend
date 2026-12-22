@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
+from app.dependencies.permissions import require_authenticated_user
+from app.models.admin_user import AdminUser
 from app.schemas.testimonial import (
     TestimonialCreate,
     TestimonialDeleteResponse,
@@ -21,6 +23,7 @@ router = APIRouter(prefix="/api/testimonials", tags=["Testimonials"])
 def create_testimonial_endpoint(
     payload: TestimonialCreate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> TestimonialOut:
     created = testimonial_service.create_testimonial(db=db, payload=payload)
     public_cache.invalidate_prefixes("testimonials:")
@@ -66,6 +69,7 @@ def update_testimonial_endpoint(
     testimonial_id: int,
     payload: TestimonialUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> TestimonialOut:
     updated = testimonial_service.update_testimonial(
         db=db,
@@ -80,6 +84,7 @@ def update_testimonial_endpoint(
 def delete_testimonial_endpoint(
     testimonial_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> TestimonialDeleteResponse:
     deleted_id = testimonial_service.delete_testimonial(db=db, testimonial_id=testimonial_id)
     public_cache.invalidate_prefixes("testimonials:")

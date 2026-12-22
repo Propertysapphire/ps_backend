@@ -2,9 +2,11 @@
 
 from typing import Any
 
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from pydantic import BaseModel
 
+from app.dependencies.permissions import require_authenticated_user
+from app.models.admin_user import AdminUser
 from app.services.cloudinary_service import (
     delete_image,
     upload_image,
@@ -41,6 +43,7 @@ class DeleteImageResponse(BaseModel):
 @router.post("/image", response_model=SingleImageUploadResponse)
 async def upload_single_image(
     file: UploadFile = File(..., description="Image file (JPG, JPEG, PNG, WEBP, max 5 MB)"),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> SingleImageUploadResponse:
     """Upload a single project image to Cloudinary."""
     result = await upload_image(
@@ -58,6 +61,7 @@ async def upload_single_image(
 @router.post("/images", response_model=MultipleImageUploadResponse)
 async def upload_gallery_images(
     files: list[UploadFile] = File(..., description="Up to 10 image files (JPG, JPEG, PNG, WEBP, max 5 MB each)"),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> MultipleImageUploadResponse:
     """Upload up to 10 project gallery images to Cloudinary."""
     result = await upload_multiple_images(
@@ -83,6 +87,7 @@ async def upload_gallery_images(
 @router.delete("/image", response_model=DeleteImageResponse)
 async def delete_uploaded_image(
     public_id: str = Query(..., min_length=1, description="Cloudinary public_id of the image to delete"),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> DeleteImageResponse:
     """Delete an image from Cloudinary using its public_id."""
     result = await delete_image(public_id=public_id)

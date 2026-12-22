@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { AuthProvider } from './auth/AuthProvider.jsx'
 import { ThemeProvider } from './theme/ThemeProvider.jsx'
 import { ToastProvider } from './components/ui/ToastProvider.jsx'
 import './index.css'
@@ -9,7 +10,9 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
   </StrictMode>,

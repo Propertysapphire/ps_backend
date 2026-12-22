@@ -6,5 +6,8 @@ psycopg[binary]
 python-dotenv
 alembic
 pydantic
+email-validator
+PyJWT
+argon2-cffi
 cloudinary==1.47.0
 python-multipart

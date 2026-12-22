@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
+from app.dependencies.permissions import require_authenticated_user
+from app.models.admin_user import AdminUser
 from app.schemas.project import (
     ProjectCreate,
     ProjectDeleteResponse,
@@ -24,6 +26,7 @@ router = APIRouter(prefix="/api/projects", tags=["Projects"])
 def create_project_endpoint(
     payload: ProjectCreate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectOut:
     """Create a new real estate project with dynamic details."""
     created = project_service.create_project(db=db, payload=payload)
@@ -111,6 +114,7 @@ def update_project_endpoint(
     project_id: int,
     payload: ProjectUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectOut:
     """Update a project's fields and/or details."""
     updated = project_service.update_project(db=db, project_id=project_id, payload=payload)
@@ -122,6 +126,7 @@ def update_project_endpoint(
 async def delete_project_endpoint(
     project_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> ProjectDeleteResponse:
     """Delete a project, its database relations, and its Cloudinary assets."""
     result = await project_service.delete_project(db=db, project_id=project_id)

@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import make_cache_key, public_cache
 from app.core.database import get_db
+from app.dependencies.permissions import require_authenticated_user
+from app.models.admin_user import AdminUser
 from app.schemas.category import (
     CategoryCreate,
     CategoryDeleteResponse,
@@ -21,6 +23,7 @@ router = APIRouter(prefix="/api/categories", tags=["Categories"])
 def create_category_endpoint(
     payload: CategoryCreate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> CategoryOut:
     """Create a new real-estate category."""
     created = category_service.create_category(db=db, payload=payload)
@@ -73,6 +76,7 @@ def update_category_endpoint(
     category_id: int,
     payload: CategoryUpdate,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> CategoryOut:
     """Update a category's name and/or status."""
     updated = category_service.update_category(db=db, category_id=category_id, payload=payload)
@@ -84,6 +88,7 @@ def update_category_endpoint(
 def delete_category_endpoint(
     category_id: int,
     db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_authenticated_user),
 ) -> CategoryDeleteResponse:
     """Delete a category if it has no associated projects."""
     deleted_id = category_service.delete_category(db=db, category_id=category_id)
