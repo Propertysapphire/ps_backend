@@ -1,4 +1,4 @@
-export const VITE_API_BASE_URL = "https://property-sapphire-backend.onrender.com/";
+export const VITE_API_BASE_URL = "https://api.propertysapphire.com";
 
 const BASE_URL = (
   import.meta.env?.VITE_API_BASE_URL || VITE_API_BASE_URL
