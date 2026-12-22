@@ -9,5 +9,6 @@ pydantic
 email-validator
 PyJWT
 argon2-cffi
+httpx
 cloudinary==1.47.0
 python-multipart

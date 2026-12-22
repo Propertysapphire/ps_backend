@@ -1,17 +1,18 @@
-"""SMTP email delivery service for Property Sapphire authentication flows."""
+"""Resend HTTPS Email API delivery service for Property Sapphire authentication flows."""
 
 import html
 import logging
 import os
-import smtplib
-import ssl
-from email.message import EmailMessage
+
+import httpx
 
 logger = logging.getLogger(__name__)
 
+RESEND_EMAILS_URL = "https://api.resend.com/emails"
+
 
 class EmailDeliveryError(RuntimeError):
-    """Raised when SMTP configuration is incomplete or email delivery fails."""
+    """Raised when Resend email configuration is incomplete or delivery fails."""
 
 
 def build_otp_email_html(*, recipient_name: str, otp_code: str) -> str:
@@ -78,118 +79,82 @@ def build_otp_email_html(*, recipient_name: str, otp_code: str) -> str:
 </html>"""
 
 
-def _load_smtp_config() -> dict[str, str | int]:
-    smtp_host = os.getenv("SMTP_HOST", "").strip()
-    smtp_port_raw = os.getenv("SMTP_PORT", "587").strip()
-    smtp_user = os.getenv("SMTP_USERNAME", "").strip()
-    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
-    from_email = os.getenv("SMTP_FROM_EMAIL", "").strip()
-    from_name = os.getenv("SMTP_FROM_NAME", "Property Sapphire").strip() or "Property Sapphire"
+def _sanitize_error_text(text: str, secrets_to_mask: list[str]) -> str:
+    cleaned = str(text)
+    for secret in secrets_to_mask:
+        if secret:
+            cleaned = cleaned.replace(secret, "***")
+    return cleaned
+
+
+def _load_resend_config() -> dict[str, str]:
+    api_key = os.getenv("RESEND_API_KEY", "").strip()
+    email_from = os.getenv("EMAIL_FROM", "").strip()
 
     missing = []
-    if not smtp_host:
-        missing.append("SMTP_HOST")
-    if not smtp_user:
-        missing.append("SMTP_USERNAME")
-    if not smtp_password:
-        missing.append("SMTP_PASSWORD")
-    if not from_email:
-        missing.append("SMTP_FROM_EMAIL")
+    if not api_key:
+        missing.append("RESEND_API_KEY")
+    if not email_from:
+        missing.append("EMAIL_FROM")
 
     if missing:
         raise EmailDeliveryError(
-            f"SMTP configuration is incomplete (missing: {', '.join(missing)})."
+            f"Email service configuration is incomplete (missing: {', '.join(missing)})."
         )
-
-    if smtp_host.lower() == "smtp.gmail.com" and "@" not in smtp_user:
-        logger.error("SMTP_USERNAME is not a full email address for smtp.gmail.com.")
-        raise EmailDeliveryError(
-            "SMTP_USERNAME must be a full Gmail email address when using smtp.gmail.com."
-        )
-
-    try:
-        smtp_port = int(smtp_port_raw)
-    except ValueError as exc:
-        raise EmailDeliveryError("SMTP_PORT must be a valid integer.") from exc
 
     return {
-        "host": smtp_host,
-        "port": smtp_port,
-        "username": smtp_user,
-        "password": smtp_password,
-        "from_email": from_email,
-        "from_name": from_name,
+        "api_key": api_key,
+        "email_from": email_from,
     }
 
 
-def _sanitize_smtp_error(exc: Exception, secrets_to_mask: list[str]) -> str:
-    text = str(exc)
-    for secret in secrets_to_mask:
-        if secret:
-            text = text.replace(secret, "***")
-    return text
-
-
 def send_password_reset_otp_email(*, to_email: str, recipient_name: str, otp_code: str) -> None:
-    """Send password-reset OTP email via SMTP STARTTLS/SSL without logging secrets."""
-    cfg = _load_smtp_config()
+    """Send password-reset OTP email via Resend HTTPS API (port 443) without logging secrets."""
+    cfg = _load_resend_config()
+    secrets_to_mask = [cfg["api_key"], otp_code]
 
-    msg = EmailMessage()
-    msg["Subject"] = "Property Sapphire — Password Reset OTP"
-    msg["From"] = f"{cfg['from_name']} <{cfg['from_email']}>"
-    msg["To"] = to_email
-    msg.set_content(
-        f"Hello {recipient_name or 'Team Member'},\n\n"
-        f"Your Property Sapphire password reset OTP is: {otp_code}\n\n"
-        "This code is valid for 5 minutes. Do not share it with anyone.\n"
-    )
-    msg.add_alternative(
-        build_otp_email_html(recipient_name=recipient_name, otp_code=otp_code),
-        subtype="html",
-    )
+    payload = {
+        "from": cfg["email_from"],
+        "to": [to_email],
+        "subject": "Property Sapphire — Password Reset OTP",
+        "html": build_otp_email_html(recipient_name=recipient_name, otp_code=otp_code),
+        "text": (
+            f"Hello {recipient_name or 'Team Member'},\n\n"
+            f"Your Property Sapphire password reset OTP is: {otp_code}\n\n"
+            "This code is valid for 5 minutes. Do not share it with anyone.\n"
+        ),
+    }
 
-    tls_context = ssl.create_default_context()
-    stage = "connect"
-    secrets_to_mask = [str(cfg["password"]), otp_code]
     try:
-        if int(cfg["port"]) == 465:
-            with smtplib.SMTP_SSL(
-                str(cfg["host"]),
-                int(cfg["port"]),
-                timeout=15,
-                context=tls_context,
-            ) as server:
-                stage = "login"
-                server.login(str(cfg["username"]), str(cfg["password"]))
-                stage = "send_message"
-                server.send_message(msg)
-        else:
-            with smtplib.SMTP(str(cfg["host"]), int(cfg["port"]), timeout=15) as server:
-                stage = "ehlo"
-                server.ehlo()
-                stage = "starttls"
-                server.starttls(context=tls_context)
-                stage = "ehlo_post_tls"
-                server.ehlo()
-                stage = "login"
-                server.login(str(cfg["username"]), str(cfg["password"]))
-                stage = "send_message"
-                server.send_message(msg)
-    except smtplib.SMTPAuthenticationError as exc:
-        sanitized = _sanitize_smtp_error(exc, secrets_to_mask)
-        logger.error(
-            "SMTP authentication failed at stage=%s exc=%s detail=%s",
-            stage,
-            type(exc).__name__,
-            sanitized,
+        response = httpx.post(
+            RESEND_EMAILS_URL,
+            headers={
+                "Authorization": f"Bearer {cfg['api_key']}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=15.0,
         )
-        raise EmailDeliveryError("SMTP authentication failed.") from exc
-    except (smtplib.SMTPException, OSError) as exc:
-        sanitized = _sanitize_smtp_error(exc, secrets_to_mask)
+    except httpx.HTTPError as exc:
         logger.error(
-            "SMTP connection or delivery failed at stage=%s exc=%s detail=%s",
-            stage,
+            "Resend API connection failed exc=%s detail=%s",
             type(exc).__name__,
-            sanitized,
+            _sanitize_error_text(str(exc), secrets_to_mask),
         )
-        raise EmailDeliveryError("Failed to deliver verification email via SMTP.") from exc
+        raise EmailDeliveryError("Failed to connect to email delivery service.") from exc
+
+    if response.status_code < 200 or response.status_code >= 300:
+        provider_detail = ""
+        try:
+            err_body = response.json()
+            if isinstance(err_body, dict):
+                provider_detail = str(err_body.get("message") or err_body.get("name") or "")
+        except Exception:
+            provider_detail = response.text[:200]
+
+        logger.error(
+            "Resend API returned error status=%s detail=%s",
+            response.status_code,
+            _sanitize_error_text(provider_detail, secrets_to_mask),
+        )
+        raise EmailDeliveryError("Email provider rejected the delivery request.")

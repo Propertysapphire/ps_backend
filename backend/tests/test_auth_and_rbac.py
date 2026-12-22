@@ -521,3 +521,108 @@ def test_all_admin_routers_auth_and_role_matrix(test_env):
     assert client.get("/api/builders").status_code == 200
     assert client.get("/api/testimonials").status_code == 200
     assert client.post("/api/enquiries", json={"customer_name": "Public User", "phone": "9876543210"}).status_code == 201
+
+
+def test_resend_email_service_and_forgot_password_integration(test_env, monkeypatch):
+    client, SessionLocal, _ = test_env
+    from app.services import email_service
+
+    # Undo the fake_send_otp_email fixture monkeypatch to test real email_service -> httpx.post
+    monkeypatch.setattr(
+        otp_service,
+        "send_password_reset_otp_email",
+        email_service.send_password_reset_otp_email,
+    )
+    monkeypatch.setenv("RESEND_API_KEY", "re_test_key_12345")
+    monkeypatch.setenv("EMAIL_FROM", "Property Sapphire <noreply@propertysapphire.com>")
+
+    captured_requests = []
+
+    class FakeResponse:
+        def __init__(self, status_code, body):
+            self.status_code = status_code
+            self._body = body
+            self.text = str(body)
+
+        def json(self):
+            return self._body
+
+    def fake_httpx_post(url, headers=None, json=None, timeout=None):
+        captured_requests.append({"url": url, "headers": headers, "json": json})
+        return FakeResponse(200, {"id": "email_123"})
+
+    monkeypatch.setattr(email_service.httpx, "post", fake_httpx_post)
+
+    ok_res = client.post(
+        "/api/auth/forgot-password",
+        json={"email": "admin@propertysapphire.com"},
+    )
+    assert ok_res.status_code == 200
+    assert len(captured_requests) == 1
+    assert captured_requests[0]["url"] == "https://api.resend.com/emails"
+    assert captured_requests[0]["headers"]["Authorization"] == "Bearer re_test_key_12345"
+    assert captured_requests[0]["json"]["from"] == "Property Sapphire <noreply@propertysapphire.com>"
+    assert captured_requests[0]["json"]["to"] == ["admin@propertysapphire.com"]
+
+    # Simulate Resend 403 unverified sender error -> 503 and no OTP committed for supervisor
+    rate_limiter.reset()
+
+    def failing_httpx_post(url, headers=None, json=None, timeout=None):
+        return FakeResponse(403, {"message": "Domain not verified"})
+
+    monkeypatch.setattr(email_service.httpx, "post", failing_httpx_post)
+    err_res = client.post(
+        "/api/auth/forgot-password",
+        json={"email": "supervisor@propertysapphire.com"},
+    )
+    assert err_res.status_code == 503
+
+    with SessionLocal() as db:
+        sup = db.scalar(
+            select(AdminUser).where(AdminUser.email == "supervisor@propertysapphire.com")
+        )
+        sup_otps = db.scalars(
+            select(PasswordResetOtp).where(PasswordResetOtp.user_id == sup.id)
+        ).all()
+        assert len(sup_otps) == 0
+
+
+def test_production_cookie_attributes_on_render(test_env, monkeypatch):
+    client, _, _ = test_env
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("COOKIE_SECURE", raising=False)
+    monkeypatch.delenv("COOKIE_SAMESITE", raising=False)
+
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "admin@propertysapphire.com", "password": "Admin@12345"},
+    )
+    assert login_res.status_code == 200
+    set_cookies = login_res.headers.get_list("set-cookie")
+    assert len(set_cookies) == 3
+
+    access_cookie = next(c for c in set_cookies if c.startswith("ps_access_token="))
+    refresh_cookie = next(c for c in set_cookies if c.startswith("ps_refresh_token="))
+    csrf_cookie = next(c for c in set_cookies if c.startswith("ps_csrf_token="))
+
+    assert "HttpOnly" in access_cookie
+    assert "Secure" in access_cookie
+    assert "SameSite=none" in access_cookie
+    assert "Path=/" in access_cookie
+
+    assert "HttpOnly" in refresh_cookie
+    assert "Secure" in refresh_cookie
+    assert "SameSite=none" in refresh_cookie
+    assert "Path=/api/auth" in refresh_cookie
+
+    assert "HttpOnly" not in csrf_cookie
+    assert "Secure" in csrf_cookie
+    assert "SameSite=none" in csrf_cookie
+    assert "Path=/" in csrf_cookie
+
+    csrf = login_res.json()["csrf_token"]
+    logout_res = client.post("/api/auth/logout", headers={"X-CSRF-Token": csrf})
+    assert logout_res.status_code == 200
+    cleared = logout_res.headers.get_list("set-cookie")
+    assert any(c.startswith("ps_access_token=") and "Secure" in c and "SameSite=none" in c and "Path=/" in c for c in cleared)
+    assert any(c.startswith("ps_refresh_token=") and "Secure" in c and "SameSite=none" in c and "Path=/api/auth" in c for c in cleared)

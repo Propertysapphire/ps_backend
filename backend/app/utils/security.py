@@ -155,18 +155,33 @@ def decode_jwt_token(token: str, expected_type: str) -> dict[str, Any]:
     return payload
 
 
+def _is_production_runtime() -> bool:
+    env = os.getenv("ENVIRONMENT", "").strip().lower()
+    if env in {"production", "prod"}:
+        return True
+    if os.getenv("RENDER", "").strip().lower() in {"true", "1", "yes"}:
+        return True
+    if os.getenv("RENDER_EXTERNAL_URL", "").strip().lower().startswith("https://"):
+        return True
+    return False
+
+
 def _cookie_settings() -> dict[str, Any]:
+    is_prod = _is_production_runtime()
     secure_raw = os.getenv("COOKIE_SECURE", "").strip().lower()
     if secure_raw in {"true", "1", "yes"}:
         secure = True
-    elif secure_raw in {"false", "0", "no"}:
+    elif secure_raw in {"false", "0", "no"} and not is_prod:
         secure = False
     else:
-        secure = os.getenv("ENVIRONMENT", "").strip().lower() == "production"
+        secure = is_prod
 
-    samesite = os.getenv("COOKIE_SAMESITE", "none" if secure else "lax").strip().lower()
+    default_samesite = "none" if secure else "lax"
+    samesite = os.getenv("COOKIE_SAMESITE", default_samesite).strip().lower()
     if samesite not in {"lax", "strict", "none"}:
-        samesite = "lax"
+        samesite = default_samesite
+    if secure and is_prod and samesite != "none":
+        samesite = "none"
     if samesite == "none" and not secure:
         # Browsers reject SameSite=None without Secure on non-HTTPS
         samesite = "lax"
