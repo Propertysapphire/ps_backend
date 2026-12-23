@@ -6,21 +6,16 @@ import {
   AlignRight,
   Bold,
   Eye,
-  Highlighter,
   IndentDecrease,
   IndentIncrease,
   Italic,
-  Link2,
   List,
   ListOrdered,
-  Palette,
   Pencil,
   Redo2,
-  RemoveFormatting,
   Strikethrough,
   Underline,
   Undo2,
-  Unlink,
 } from 'lucide-react'
 
 const HAS_HTML_TAG_RE = /<\/?[a-z][\s\S]*>/i
@@ -85,9 +80,6 @@ export function RichTextEditor({
   const editorRef = useRef(null)
   const lastEmittedRef = useRef(value || '')
   const [mode, setMode] = useState('edit') // 'edit' | 'preview'
-  const [showLinkInput, setShowLinkInput] = useState(false)
-  const [linkUrl, setLinkUrl] = useState('')
-  const savedSelectionRef = useRef(null)
   const [activeFormats, setActiveFormats] = useState({})
 
   useEffect(() => {
@@ -142,42 +134,6 @@ export function RichTextEditor({
       // Ignore unsupported execCommand calls
     }
     emitChange()
-  }
-
-  function saveSelection() {
-    const sel = window.getSelection()
-    if (sel && sel.rangeCount > 0) {
-      savedSelectionRef.current = sel.getRangeAt(0).cloneRange()
-    }
-  }
-
-  function restoreSelection() {
-    const sel = window.getSelection()
-    if (sel && savedSelectionRef.current) {
-      sel.removeAllRanges()
-      sel.addRange(savedSelectionRef.current)
-    }
-  }
-
-  function handleOpenLinkPopover() {
-    if (disabled || mode !== 'edit') return
-    saveSelection()
-    setLinkUrl('https://')
-    setShowLinkInput((prev) => !prev)
-  }
-
-  function handleApplyLink(e) {
-    e.preventDefault()
-    const trimmed = linkUrl.trim()
-    if (!trimmed) return
-    const safeHref = /^(https?:\/\/|mailto:|tel:|\/)/i.test(trimmed)
-      ? trimmed
-      : `https://${trimmed}`
-    editorRef.current?.focus()
-    restoreSelection()
-    runCommand('createLink', safeHref)
-    setShowLinkInput(false)
-    setLinkUrl('')
   }
 
   const previewHtml = toEditorHtml(value)
@@ -273,37 +229,6 @@ export function RichTextEditor({
 
           <span className="w-px h-5 bg-border mx-1" aria-hidden="true" />
 
-          {/* Text & Highlight Color */}
-          <label
-            title="Text color"
-            className="inline-flex items-center justify-center w-7.5 h-7.5 rounded-sm text-text-secondary hover:text-text-primary hover:bg-surface cursor-pointer relative"
-          >
-            <Palette size={14} />
-            <input
-              type="color"
-              aria-label="Text color"
-              disabled={disabled || mode !== 'edit'}
-              onChange={(e) => runCommand('foreColor', e.target.value)}
-              className="sr-only"
-            />
-          </label>
-          <label
-            title="Highlight color"
-            className="inline-flex items-center justify-center w-7.5 h-7.5 rounded-sm text-text-secondary hover:text-text-primary hover:bg-surface cursor-pointer relative"
-          >
-            <Highlighter size={14} />
-            <input
-              type="color"
-              aria-label="Highlight color"
-              defaultValue="#fef08a"
-              disabled={disabled || mode !== 'edit'}
-              onChange={(e) => runCommand('hiliteColor', e.target.value)}
-              className="sr-only"
-            />
-          </label>
-
-          <span className="w-px h-5 bg-border mx-1" aria-hidden="true" />
-
           {/* Alignment */}
           <ToolbarButton
             title="Align Left"
@@ -371,32 +296,6 @@ export function RichTextEditor({
           >
             <IndentDecrease size={14} />
           </ToolbarButton>
-
-          <span className="w-px h-5 bg-border mx-1" aria-hidden="true" />
-
-          {/* Links & Clear */}
-          <ToolbarButton
-            title="Insert Link"
-            active={showLinkInput}
-            disabled={disabled || mode !== 'edit'}
-            onClick={handleOpenLinkPopover}
-          >
-            <Link2 size={14} />
-          </ToolbarButton>
-          <ToolbarButton
-            title="Remove Link"
-            disabled={disabled || mode !== 'edit'}
-            onClick={() => runCommand('unlink')}
-          >
-            <Unlink size={14} />
-          </ToolbarButton>
-          <ToolbarButton
-            title="Clear Formatting"
-            disabled={disabled || mode !== 'edit'}
-            onClick={() => runCommand('removeFormat')}
-          >
-            <RemoveFormatting size={14} />
-          </ToolbarButton>
         </div>
 
         {/* Write / Live Preview Toggle */}
@@ -415,10 +314,7 @@ export function RichTextEditor({
           </button>
           <button
             type="button"
-            onClick={() => {
-              setShowLinkInput(false)
-              setMode('preview')
-            }}
+            onClick={() => setMode('preview')}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors ${
               mode === 'preview'
                 ? 'bg-primary text-text-on-primary'
@@ -430,33 +326,6 @@ export function RichTextEditor({
           </button>
         </div>
       </div>
-
-      {/* Inline Link Input */}
-      {showLinkInput && mode === 'edit' && (
-        <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-surface-secondary border-b border-border">
-          <input
-            type="url"
-            value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
-            placeholder="https://example.com"
-            className="ps-input h-8 flex-1 min-w-[180px] text-xs"
-          />
-          <button
-            type="button"
-            onClick={handleApplyLink}
-            className="ps-btn ps-btn-primary h-8 px-3 text-xs"
-          >
-            Apply Link
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowLinkInput(false)}
-            className="ps-btn ps-btn-secondary h-8 px-3 text-xs"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
 
       {/* Editor Canvas / Live Preview */}
       {mode === 'edit' ? (

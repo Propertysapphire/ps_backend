@@ -19,8 +19,8 @@ export function BuilderFormModal({
   )
   const [badge, setBadge] = useState(initialBuilder?.badge ?? '')
   const [tagline, setTagline] = useState(initialBuilder?.tagline ?? '')
-  const [color, setColor] = useState(initialBuilder?.color ?? '#102B50')
-  const [accent, setAccent] = useState(initialBuilder?.accent ?? '#C6A15B')
+  const color = initialBuilder?.color ?? '#102B50'
+  const accent = initialBuilder?.accent ?? '#C6A15B'
   const [notableProjects, setNotableProjects] = useState(
     initialBuilder?.notable_projects ?? '',
   )
@@ -238,40 +238,6 @@ export function BuilderFormModal({
               disabled={isSubmitting}
               className="ps-input"
             />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="builder-color" className="ps-label">
-                Primary Brand Color
-              </label>
-              <input
-                id="builder-color"
-                type="text"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                placeholder="#102B50"
-                maxLength={30}
-                disabled={isSubmitting}
-                className="ps-input font-mono"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="builder-accent" className="ps-label">
-                Accent Color
-              </label>
-              <input
-                id="builder-accent"
-                type="text"
-                value={accent}
-                onChange={(e) => setAccent(e.target.value)}
-                placeholder="#C6A15B"
-                maxLength={30}
-                disabled={isSubmitting}
-                className="ps-input font-mono"
-              />
-            </div>
           </div>
 
           <div>

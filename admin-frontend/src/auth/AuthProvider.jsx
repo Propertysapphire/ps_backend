@@ -11,10 +11,12 @@ import { AuthContext } from './authContext.js'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [welcomeUser, setWelcomeUser] = useState(null)
   const [isInitializing, setIsInitializing] = useState(true)
 
   const handleUnauthorized = useCallback(() => {
     clearInMemoryAuth()
+    setWelcomeUser(null)
     setUser(null)
   }, [])
 
@@ -64,7 +66,12 @@ export function AuthProvider({ children }) {
   const login = useCallback(async ({ email, password }) => {
     const data = await loginAdmin({ email, password })
     setUser(data.user)
+    setWelcomeUser(data.user)
     return data.user
+  }, [])
+
+  const dismissWelcome = useCallback(() => {
+    setWelcomeUser(null)
   }, [])
 
   const logout = useCallback(async () => {
@@ -74,6 +81,7 @@ export function AuthProvider({ children }) {
       // Ignore network errors on logout and clear local session state
     } finally {
       clearInMemoryAuth()
+      setWelcomeUser(null)
       setUser(null)
     }
   }, [])
@@ -81,6 +89,8 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       user,
+      welcomeUser,
+      dismissWelcome,
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'admin',
       isSupervisor: user?.role === 'supervisor',
@@ -89,7 +99,7 @@ export function AuthProvider({ children }) {
       logout,
       setUser,
     }),
-    [user, isInitializing, login, logout],
+    [user, welcomeUser, dismissWelcome, isInitializing, login, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

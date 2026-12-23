@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from './auth/authContext.js'
 import { ProtectedRoute } from './components/auth/ProtectedRoute.jsx'
+import { WelcomeIdCardOverlay } from './components/auth/WelcomeIdCardOverlay.jsx'
 import { AdminShell } from './components/layout/AdminShell.jsx'
 import { AdminUsersPage } from './pages/AdminUsersPage.jsx'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage.jsx'
@@ -45,7 +46,7 @@ function getRouteFromHash() {
 }
 
 function App() {
-  const { user, isAuthenticated, isInitializing, logout } = useAuth()
+  const { user, welcomeUser, dismissWelcome, isAuthenticated, isInitializing, logout } = useAuth()
   const [activeRoute, setActiveRoute] = useState(getRouteFromHash)
   const [resetEmail, setResetEmail] = useState('')
   const [verifiedOtp, setVerifiedOtp] = useState('')
@@ -133,6 +134,15 @@ function App() {
     visibleNavItems.find((item) => item.id === activeRoute) ||
     ALL_NAV_ITEMS.find((item) => item.id === activeRoute) ||
     ALL_NAV_ITEMS[0]
+
+  if (welcomeUser) {
+    return (
+      <WelcomeIdCardOverlay
+        user={welcomeUser}
+        onContinue={dismissWelcome}
+      />
+    )
+  }
 
   return (
     <ProtectedRoute
