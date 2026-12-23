@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Property Sapphire — Design System CSS Variables (Coffee & Ivory)
+   Property Sapphire — Design System CSS Variables (Sapphire & Gold)
    Mapped to Tailwind v4 @theme tokens in src/index.css. See THEME.md.
    ========================================================================== */
 
@@ -7,59 +7,69 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Light Theme — Coffee & White */
-  --ps-bg: #f5f1eb;
+  /* Light Theme — Sapphire & Gold */
+  --ps-bg: #f4f7fb;
   --ps-surface: #ffffff;
-  --ps-surface-secondary: #faf8f5;
-  --ps-primary: #76543c;
-  --ps-primary-hover: #62432f;
-  --ps-primary-soft: #ede3d9;
-  --ps-text-primary: #30251f;
-  --ps-text-secondary: #82766d;
+  --ps-surface-secondary: #eef3f9;
+  --ps-primary: #102b50;
+  --ps-primary-hover: #174a85;
+  --ps-primary-soft: #ebf3fc;
+  --ps-text-primary: #0f1e33;
+  --ps-text-secondary: #52647d;
   --ps-text-on-primary: #ffffff;
-  --ps-border: #e8e0d8;
-  --ps-accent: #a98261;
+  --ps-border: #d6e0ee;
+  --ps-accent: #c6a15b;
+
+  /* Table */
+  --ps-table-header-bg: #a0bce2;
+  --ps-table-header-text: #f1f5fb;
+  --ps-table-row-hover: #ebf3fc;
 
   /* Semantic Status Colors */
-  --ps-success: #477a5a;
-  --ps-success-soft: rgba(71, 122, 90, 0.12);
-  --ps-warning: #b5843d;
-  --ps-warning-soft: rgba(181, 132, 61, 0.14);
-  --ps-danger: #b6534b;
-  --ps-danger-soft: rgba(182, 83, 75, 0.12);
+  --ps-success: #15803d;
+  --ps-success-soft: rgba(21, 128, 61, 0.12);
+  --ps-warning: #b45309;
+  --ps-warning-soft: rgba(180, 83, 9, 0.12);
+  --ps-danger: #b91c1c;
+  --ps-danger-soft: rgba(185, 28, 28, 0.11);
 
   /* Focus & Shadows */
-  --ps-focus-ring: rgba(118, 84, 60, 0.25);
-  --ps-shadow-sm: 0 1px 2px rgba(48, 37, 31, 0.05), 0 1px 3px rgba(48, 37, 31, 0.04);
-  --ps-shadow-md: 0 4px 12px rgba(48, 37, 31, 0.07), 0 2px 4px rgba(48, 37, 31, 0.04);
+  --ps-focus-ring: rgba(23, 74, 133, 0.25);
+  --ps-shadow-sm: 0 1px 2px rgba(10, 29, 54, 0.05), 0 1px 3px rgba(10, 29, 54, 0.04);
+  --ps-shadow-md: 0 4px 12px rgba(10, 29, 54, 0.08), 0 2px 4px rgba(10, 29, 54, 0.04);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Dark Theme — Black & Coffee */
-  --ps-bg: #121212;
-  --ps-surface: #1e1b18;
-  --ps-surface-secondary: #28231f;
-  --ps-primary: #a98261;
-  --ps-primary-hover: #bd9979;
-  --ps-primary-soft: #392d24;
-  --ps-text-primary: #f2eae2;
-  --ps-text-secondary: #b0a399;
-  --ps-text-on-primary: #121212;
-  --ps-border: #39312a;
-  --ps-accent: #c3a17f;
+  /* Dark Theme — Midnight Sapphire & Gold */
+  --ps-bg: #071426;
+  --ps-surface: #0d1f38;
+  --ps-surface-secondary: #132b4c;
+  --ps-primary: #5da4f5;
+  --ps-primary-hover: #78b4f7;
+  --ps-primary-soft: #153257;
+  --ps-text-primary: #eef3fa;
+  --ps-text-secondary: #9ab0cc;
+  --ps-text-on-primary: #071426;
+  --ps-border: #1e3a5f;
+  --ps-accent: #d4b06a;
+
+  /* Table */
+  --ps-table-header-bg: #163358;
+  --ps-table-header-text: #d7e3f4;
+  --ps-table-row-hover: rgba(93, 164, 245, 0.1);
 
   /* Semantic Status Colors */
-  --ps-success: #78a887;
-  --ps-success-soft: rgba(120, 168, 135, 0.16);
-  --ps-warning: #d0a35d;
-  --ps-warning-soft: rgba(208, 163, 93, 0.16);
-  --ps-danger: #d47a70;
-  --ps-danger-soft: rgba(212, 122, 112, 0.16);
+  --ps-success: #4ade80;
+  --ps-success-soft: rgba(74, 222, 128, 0.14);
+  --ps-warning: #fbbf24;
+  --ps-warning-soft: rgba(251, 191, 36, 0.14);
+  --ps-danger: #f87171;
+  --ps-danger-soft: rgba(248, 113, 113, 0.14);
 
   /* Focus & Shadows */
-  --ps-focus-ring: rgba(169, 130, 97, 0.32);
-  --ps-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --ps-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --ps-focus-ring: rgba(93, 164, 245, 0.32);
+  --ps-shadow-sm: 0 1px 2px rgba(2, 10, 22, 0.45);
+  --ps-shadow-md: 0 6px 18px rgba(2, 10, 22, 0.55);
 }

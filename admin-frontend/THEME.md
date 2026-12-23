@@ -1,6 +1,6 @@
 # Property Sapphire — Design System
 
-The design identity of the Property Sapphire Admin Panel is **Coffee & Ivory**, with two supported themes: **Light** and **Dark**.
+The design identity of the Property Sapphire Admin Panel is **Sapphire & Gold**, matching the brand logo with two supported themes: **Light** and **Dark**.
 
 **Tailwind CSS v4** (via `@tailwindcss/vite`) is the primary styling system for the entire admin panel. This file is the single source of truth for all frontend design decisions. Every future page, component, form, modal, table, chart, and navigation element must follow this specification.
 
@@ -9,7 +9,7 @@ The design identity of the Property Sapphire Admin Panel is **Coffee & Ivory**, 
 ## 1. Design Philosophy
 
 - **Premium, minimal, and professional** SaaS admin dashboard.
-- **Warm coffee-inspired** visual identity.
+- **Sapphire & Gold** visual identity aligned with the Property Sapphire logo.
 - **Clean layouts** with generous spacing.
 - **Strong typography** and clear visual hierarchy.
 - **Subtle borders** and restrained shadows.
@@ -45,47 +45,47 @@ The design identity of the Property Sapphire Admin Panel is **Coffee & Ivory**, 
 
 ---
 
-## 3. Light Theme — Coffee & White
+## 3. Light Theme — Sapphire & Gold
 
 Active when `data-theme="light"` (default).
 
 | Token | Color | Usage | CSS Variable | Tailwind Utilities |
 |---|---|---|---|---|
-| Background | `#F5F1EB` | Main application background | `--ps-bg` | `bg-bg` |
+| Background | `#F4F7FB` | Main application background | `--ps-bg` | `bg-bg` |
 | Surface | `#FFFFFF` | Cards, panels, and modals | `--ps-surface` | `bg-surface` |
-| Surface Secondary | `#FAF8F5` | Secondary sections | `--ps-surface-secondary` | `bg-surface-secondary` |
-| Primary | `#76543C` | Primary buttons and active elements | `--ps-primary` | `bg-primary`, `text-primary`, `border-primary` |
-| Primary Hover | `#62432F` | Hover state | `--ps-primary-hover` | `hover:bg-primary-hover` |
-| Primary Soft | `#EDE3D9` | Selected backgrounds | `--ps-primary-soft` | `bg-primary-soft` |
-| Text Primary | `#30251F` | Main text | `--ps-text-primary` | `text-text-primary` |
-| Text Secondary | `#82766D` | Secondary text | `--ps-text-secondary` | `text-text-secondary` |
-| Border | `#E8E0D8` | Dividers and borders | `--ps-border` | `border-border` |
-| Accent | `#A98261` | Highlights | `--ps-accent` | `text-accent`, `border-accent`, `bg-accent` |
-| Success | `#477A5A` | Success states | `--ps-success` | `text-success`, `bg-success`, `bg-success-soft` |
-| Warning | `#B5843D` | Warning states | `--ps-warning` | `text-warning`, `bg-warning`, `bg-warning-soft` |
-| Danger | `#B6534B` | Error states | `--ps-danger` | `text-danger`, `bg-danger`, `bg-danger-soft` |
+| Surface Secondary | `#EEF3F9` | Secondary sections | `--ps-surface-secondary` | `bg-surface-secondary` |
+| Primary | `#102B50` | Primary buttons and active elements | `--ps-primary` | `bg-primary`, `text-primary`, `border-primary` |
+| Primary Hover | `#174A85` | Hover state | `--ps-primary-hover` | `hover:bg-primary-hover` |
+| Primary Soft | `#EBF3FC` | Selected backgrounds | `--ps-primary-soft` | `bg-primary-soft` |
+| Text Primary | `#0F1E33` | Main text | `--ps-text-primary` | `text-text-primary` |
+| Text Secondary | `#52647D` | Secondary text | `--ps-text-secondary` | `text-text-secondary` |
+| Border | `#D6E0EE` | Dividers and borders | `--ps-border` | `border-border` |
+| Accent | `#C6A15B` | Gold highlights | `--ps-accent` | `text-accent`, `border-accent`, `bg-accent` |
+| Success | `#15803D` | Success states | `--ps-success` | `text-success`, `bg-success`, `bg-success-soft` |
+| Warning | `#B45309` | Warning states | `--ps-warning` | `text-warning`, `bg-warning`, `bg-warning-soft` |
+| Danger | `#B91C1C` | Error states | `--ps-danger` | `text-danger`, `bg-danger`, `bg-danger-soft` |
 
 ---
 
-## 4. Dark Theme — Black & Coffee
+## 4. Dark Theme — Midnight Sapphire & Gold
 
 Active when `data-theme="dark"`.
 
 | Token | Color | Usage | CSS Variable | Tailwind Utilities |
 |---|---|---|---|---|
-| Background | `#121212` | Main application background | `--ps-bg` | `bg-bg` |
-| Surface | `#1E1B18` | Cards, panels, and modals | `--ps-surface` | `bg-surface` |
-| Surface Secondary | `#28231F` | Secondary sections | `--ps-surface-secondary` | `bg-surface-secondary` |
-| Primary | `#A98261` | Primary buttons and active elements | `--ps-primary` | `bg-primary`, `text-primary`, `border-primary` |
-| Primary Hover | `#BD9979` | Hover state | `--ps-primary-hover` | `hover:bg-primary-hover` |
-| Primary Soft | `#392D24` | Selected backgrounds | `--ps-primary-soft` | `bg-primary-soft` |
-| Text Primary | `#F2EAE2` | Main text | `--ps-text-primary` | `text-text-primary` |
-| Text Secondary | `#B0A399` | Secondary text | `--ps-text-secondary` | `text-text-secondary` |
-| Border | `#39312A` | Dividers and borders | `--ps-border` | `border-border` |
-| Accent | `#C3A17F` | Highlights | `--ps-accent` | `text-accent`, `border-accent`, `bg-accent` |
-| Success | `#78A887` | Success states | `--ps-success` | `text-success`, `bg-success`, `bg-success-soft` |
-| Warning | `#D0A35D` | Warning states | `--ps-warning` | `text-warning`, `bg-warning`, `bg-warning-soft` |
-| Danger | `#D47A70` | Error states | `--ps-danger` | `text-danger`, `bg-danger`, `bg-danger-soft` |
+| Background | `#071426` | Main application background | `--ps-bg` | `bg-bg` |
+| Surface | `#0D1F38` | Cards, panels, and modals | `--ps-surface` | `bg-surface` |
+| Surface Secondary | `#132B4C` | Secondary sections | `--ps-surface-secondary` | `bg-surface-secondary` |
+| Primary | `#5DA4F5` | Primary buttons and active elements | `--ps-primary` | `bg-primary`, `text-primary`, `border-primary` |
+| Primary Hover | `#78B4F7` | Hover state | `--ps-primary-hover` | `hover:bg-primary-hover` |
+| Primary Soft | `#153257` | Selected backgrounds | `--ps-primary-soft` | `bg-primary-soft` |
+| Text Primary | `#EEF3FA` | Main text | `--ps-text-primary` | `text-text-primary` |
+| Text Secondary | `#9AB0CC` | Secondary text | `--ps-text-secondary` | `text-text-secondary` |
+| Border | `#1E3A5F` | Dividers and borders | `--ps-border` | `border-border` |
+| Accent | `#D4B06A` | Gold highlights | `--ps-accent` | `text-accent`, `border-accent`, `bg-accent` |
+| Success | `#4ADE80` | Success states | `--ps-success` | `text-success`, `bg-success`, `bg-success-soft` |
+| Warning | `#FBBF24` | Warning states | `--ps-warning` | `text-warning`, `bg-warning`, `bg-warning-soft` |
+| Danger | `#F87171` | Error states | `--ps-danger` | `text-danger`, `bg-danger`, `bg-danger-soft` |
 
 ---
 
@@ -104,8 +104,8 @@ Active when `data-theme="dark"`.
 ## 6. Component Styling
 
 ### Sidebar
-- **Light:** White (`bg-surface`) background with coffee-brown (`bg-primary-soft text-primary`) active navigation.
-- **Dark:** Near-black / espresso (`bg-surface`) background with subtle coffee surfaces (`bg-primary-soft text-primary`).
+- **Light:** White (`bg-surface`) background with sapphire-ice (`bg-primary-soft text-primary`) active navigation and a sapphire indicator bar (`bg-primary`).
+- **Dark:** Midnight sapphire (`bg-surface`) background with deep royal sapphire active surfaces (`bg-primary-soft text-primary`) and a bright sapphire indicator bar (`bg-primary`).
 - Responsive: horizontal scrollable bar on mobile, fixed `w-62` sidebar on `md:` and larger.
 
 ### Top Navigation

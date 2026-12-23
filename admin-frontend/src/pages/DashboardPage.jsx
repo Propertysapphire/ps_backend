@@ -149,7 +149,7 @@ export function DashboardPage({ onNavigate }) {
             <span>{formatCurrentDate()}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-semibold font-heading text-text-primary">
-            Welcome to Property Sapphire
+            Welcome to Property Sapphire Admin
           </h2>
           <p className="text-sm text-text-secondary">
             Manage your properties, categories and enquiries.

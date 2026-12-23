@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   MessageSquareText,
   Quote,
-  Settings,
   Users,
 } from 'lucide-react'
 import { useAuth } from './auth/authContext.js'
@@ -32,7 +31,6 @@ const ALL_NAV_ITEMS = [
   { id: 'enquiries', label: 'Enquiries', icon: MessageSquareText, roles: ['admin'] },
   { id: 'testimonials', label: 'Testimonials', icon: Quote, roles: ['admin', 'supervisor'] },
   { id: 'users', label: 'Admin Users', icon: Users, roles: ['admin'] },
-  { id: 'settings', label: 'Settings', icon: Settings, roles: ['admin', 'supervisor'] },
 ]
 
 const AUTH_ROUTES = new Set(['login', 'forgot-password', 'verify-otp', 'reset-password'])
@@ -44,26 +42,6 @@ function getRouteFromHash() {
     return raw
   }
   return 'dashboard'
-}
-
-function SectionPlaceholder({ title, description, onBack }) {
-  return (
-    <section className="ps-card max-w-xl space-y-3">
-      <h2 className="text-lg font-semibold font-heading text-text-primary">
-        {title}
-      </h2>
-      <p className="text-sm text-text-secondary">{description}</p>
-      <div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="ps-btn ps-btn-secondary"
-        >
-          Back to Dashboard
-        </button>
-      </div>
-    </section>
-  )
 }
 
 function App() {
@@ -190,14 +168,6 @@ function App() {
           <ProtectedRoute allowedRoles={['admin']} onRedirect={navigate}>
             <AdminUsersPage />
           </ProtectedRoute>
-        )}
-
-        {activeRoute === 'settings' && (
-          <SectionPlaceholder
-            title="Admin Settings"
-            description="System settings placeholder. Additional configuration options will be added later."
-            onBack={() => navigate('dashboard')}
-          />
         )}
       </AdminShell>
     </ProtectedRoute>

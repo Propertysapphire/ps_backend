@@ -131,7 +131,9 @@
   }
 
   .ps-table th {
-    @apply py-3 px-4 bg-surface-secondary text-text-secondary text-xs font-semibold uppercase tracking-wider border-b border-border wrap-anywhere;
+    @apply py-3 px-4 text-xs font-semibold uppercase tracking-wider border-b border-border wrap-anywhere;
+    background-color: var(--ps-table-header-bg);
+    color: var(--ps-table-header-text);
   }
 
   .ps-table td {
@@ -139,7 +141,11 @@
   }
 
   .ps-table tbody tr {
-    @apply transition-colors duration-150 hover:bg-surface-secondary;
+    @apply transition-colors duration-150;
+  }
+
+  .ps-table tbody tr:hover {
+    background-color: var(--ps-table-row-hover);
   }
 
   .ps-table tbody tr:last-child td {

@@ -62,11 +62,12 @@ export function AdminShell({
         {/* Brand Header */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <span
-              aria-hidden="true"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-primary text-text-on-primary font-heading text-xs font-bold tracking-wider shrink-0"
-            >
-              PS
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-white border border-border p-1 shrink-0 shadow-sm">
+              <img
+                src="/assets/logo-mark.png"
+                alt="Property Sapphire"
+                className="w-full h-full object-contain"
+              />
             </span>
             {!isCollapsed && (
               <div className="flex flex-col min-w-0">

@@ -55,7 +55,7 @@ export function ThemeToggle() {
       aria-label={label}
       aria-pressed={isDark}
       title={label}
-      className="inline-flex items-center gap-2 h-9 px-3 bg-surface-secondary text-text-primary border border-border rounded-sm font-body text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-primary-soft hover:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
+      className="inline-flex items-center gap-2 h-9 px-3 bg-surface-secondary text-text-primary border border-border rounded-sm font-body text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-primary-soft hover:border-primary/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
     >
       <span className="inline-flex items-center justify-center text-primary">
         {theme === THEMES.LIGHT ? <SunIcon /> : <MoonIcon />}
