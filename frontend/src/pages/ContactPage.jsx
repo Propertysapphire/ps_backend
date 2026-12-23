@@ -244,7 +244,7 @@ export const ContactPage = () => {
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Rahul Sharma"
+                      placeholder=""
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                         errors.fullName
                           ? 'border-red-500 bg-red-50/50'
@@ -269,7 +269,7 @@ export const ContactPage = () => {
                           setEmail(e.target.value);
                           if (errors.email) setErrors((p) => ({ ...p, email: null }));
                         }}
-                        placeholder="name@company.com"
+                        placeholder=""
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                           errors.email
                             ? 'border-red-500 bg-red-50/50'
@@ -296,7 +296,7 @@ export const ContactPage = () => {
                             setPhone(e.target.value);
                             if (errors.phone) setErrors((p) => ({ ...p, phone: null }));
                           }}
-                          placeholder="93530 82989"
+                          placeholder=""
                           maxLength={14}
                           className={`w-full pl-12 pr-3.5 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none transition-colors ${
                             errors.phone
